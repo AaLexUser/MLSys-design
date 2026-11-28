@@ -1,13 +1,11 @@
 """EDA of the MCPVerse tasks selected for the SkillFactory benchmark.
 
-Reads the MCPVerse task files, fixtures and reference templates, the selection constants
-of the SkillFactory runner and its refusal tasks, checks them against docs/eda/inputs.json,
-and writes stats.json,
-selection.jsonl and figures/*.png next to this file. Neither the runner nor MCPVerse code is
-executed: the runner and the templates are parsed with ast, fixtures are only read.
+Reads the MCPVerse task files, fixtures and reference templates from a checkout pinned in
+docs/eda/inputs.json, plus the selection rules, refusal tasks and question translations kept
+in docs/eda/inputs, and writes stats.json, selection.jsonl and figures/*.png next to this file.
+MCPVerse code is not executed: templates are parsed with ast, fixtures are only read.
 
-    uv run --group eda python docs/eda/analyze.py \
-        --mcpverse PATH_TO_MCPVERSE_CHECKOUT --runner PATH_TO_benchmarks/mcpverse
+    uv run --group eda python docs/eda/analyze.py --mcpverse PATH_TO_MCPVERSE_CHECKOUT
 """
 
 import argparse
@@ -21,7 +19,7 @@ import re
 import sqlite3
 import subprocess
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -34,6 +32,7 @@ import openpyxl
 
 HERE = Path(__file__).resolve().parent
 FIG = HERE / "figures"
+DATA = HERE / "inputs"
 
 # Reference palette (dataviz skill, light mode).
 BLUE, ORANGE, AQUA, GREY = "#2a78d6", "#eb6834", "#1baf7a", "#b9b8b2"
@@ -64,6 +63,7 @@ DATE_RE = re.compile(
 )
 STEMS, BRANCHES = "甲乙丙丁戊己庚辛壬癸", "子丑寅卯辰巳午未申酉戌亥"
 SHORT_REF = 30  # characters; a reference this short can be checked without a judge
+SNAPSHOT_YEAR = 2026  # year of the pinned MCPVerse commit (see inputs.json)
 REFUSAL_RU = {
     "no_data": "Отказ: нет данных",
     "no_access": "Отказ: нет доступа",
@@ -102,37 +102,17 @@ def verify_inputs(roots, manifest):
             print(f"warning: {key} HEAD {head[:7]} != manifest {spec['commit'][:7]}")
 
 
-def runner_constants(path):
-    """Literal constants of runner.py plus story names taken from the STORY_QIDS comments."""
-    src = path.read_text(encoding="utf-8")
-    tree = ast.parse(src)
-    names = {"REQUIRED_KEYS", "CN_ONLY_SERVERS", "BROKEN_SERVERS", "DEFECT_QIDS", "STORY_QIDS"}
-    consts, story_span = {}, None
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
-            name = node.targets[0].id
-            if name in names:
-                value = node.value
-                if isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute):
-                    value = value.func.value  # "Q1,Q2".split(",") -> keep the string
-                consts[name] = ast.literal_eval(value)
-                if name == "STORY_QIDS":
-                    story_span = (node.lineno, node.end_lineno)
-    if story_span is None:
-        sys.exit("STORY_QIDS not found in runner.py")
-    stories, pending = {}, []
-    for line in src.splitlines()[story_span[0] - 1 : story_span[1]]:
-        code, _, comment = line.partition("#")
-        pending += re.findall(r"Q\d+", code)
-        if comment.strip():
-            for qid in pending:
-                stories[qid] = comment.strip()
-            pending = []
-    order = consts["STORY_QIDS"].split(",")
-    if sorted(order) != sorted(stories):
-        sys.exit("story comments do not cover STORY_QIDS")
-    consts["STORY_OF"] = stories
-    return consts
+def selection_rules(path):
+    """Selection rules of the benchmark: excluded servers, defective tasks, story of each task."""
+    rules = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        "REQUIRED_KEYS": set(rules["servers_needing_keys"]),
+        "CN_ONLY_SERVERS": set(rules["china_only_servers"]),
+        "BROKEN_SERVERS": set(rules["unavailable_servers"]),
+        "DEFECT_QIDS": set(rules["defective_reference_tasks"]),
+        "STORY_QIDS": [q for qids in rules["stories"].values() for q in qids],
+        "STORY_OF": {q: name for name, qids in rules["stories"].items() for q in qids},
+    }
 
 
 def task_servers(row):
@@ -301,26 +281,6 @@ def translation_checks(tasks, ru):
             if path not in ruq:
                 issues.append(f"{r['question_id']}: path {path} lost")
     return issues
-
-
-def baseline_skill_checks(runner, tasks):
-    tools_by_story = defaultdict(set)
-    for r in tasks:
-        tools_by_story[r["story"]] |= set(parse_tools(r["tool"]))
-    out = {}
-    for path in sorted((runner / "skills-baseline-v1").glob("*/SKILL.md")):
-        story = path.parent.name.removesuffix("-v1")
-        text = path.read_text(encoding="utf-8")
-        out[story] = {
-            "words": len(text.split()),
-            "says_no_environment_contract": bool(
-                re.search(r"контракт окружения не передан|привязк\w*[^.\n]*отсутствует", text, re.I)
-            ),
-            "benchmark_tool_names_mentioned": sorted(
-                t for t in tools_by_story[story] if re.search(rf"\b{re.escape(t)}\b", text)
-            ),
-        }
-    return out
 
 
 def server_pinning(tool_json, servers):
@@ -610,27 +570,26 @@ def plot_coverage(have):
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--mcpverse", type=Path, required=True)
-    p.add_argument("--runner", type=Path, required=True)
     a = p.parse_args()
     manifest = json.loads((HERE / "inputs.json").read_text(encoding="utf-8"))
-    verify_inputs({"mcpverse": a.mcpverse, "runner": a.runner}, manifest)
+    verify_inputs({"mcpverse": a.mcpverse}, manifest)
     FIG.mkdir(exist_ok=True)
 
-    c = runner_constants(a.runner / "runner.py")
+    c = selection_rules(DATA / "selection_rules.json")
     rows = load_tasks(a.mcpverse)
     steps, overlap = funnel(rows, c)
     by_id = {r["question_id"]: r for r in rows}
-    order = c["STORY_QIDS"].split(",")
+    order = c["STORY_QIDS"]
     tasks = [by_id[q] for q in order if by_id[q]["status"] == "scored"]
     ru = {}
-    for line in (a.runner / "tasks-ru.jsonl").read_text(encoding="utf-8").splitlines():
+    for line in (DATA / "tasks_ru.jsonl").read_text(encoding="utf-8").splitlines():
         if line.strip():
             rec = json.loads(line)
             ru[rec["question_id"]] = rec
     tool_json = json.loads((a.mcpverse / "mcpverse" / "tool_full.json").read_text())["mcpServers"]
     refusal = [
         json.loads(line)
-        for line in (a.runner / "tasks-refusal.jsonl").read_text(encoding="utf-8").splitlines()
+        for line in (DATA / "refusal_tasks.jsonl").read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
     bad = [
@@ -706,13 +665,19 @@ def main():
 
     sizes = [v["tasks"] for v in per_story.values()]
     # Outside tasks: a server with 3+ of them is a candidate tuning story, the rest are single
-    # tasks. A story with swapped references keeps too few tasks and is not used at all.
+    # tasks. A task that counts days until a date before the pinned MCPVerse snapshot is
+    # expired; a candidate story left with fewer than 3 live tasks is not used at all.
     by_server = Counter(r["MCP"] for r in narrow)
     template_info = template_checks(rows, templates, {t["question_id"] for t in tasks})
-    swapped = sorted(q for q in template_info["label_differs"] if by_id[q]["status"] == "outside")
-    swapped_servers = {by_id[q]["MCP"] for q in swapped}
+    expired = sorted(
+        r["question_id"]
+        for r in narrow
+        if (m := re.search(r"left until .*?(20\d\d)", r["question"]))
+        and int(m.group(1)) < SNAPSHOT_YEAR
+    )
+    live = Counter(r["MCP"] for r in narrow if r["question_id"] not in expired)
     story_servers = {sv: n for sv, n in by_server.items() if n >= 3}
-    tuning_servers = {sv: n for sv, n in story_servers.items() if sv not in swapped_servers}
+    tuning_servers = {sv: n for sv, n in story_servers.items() if live[sv] >= 3}
     # Smallest per-story spread (SD of the gain) at which a gain equal to the threshold keeps
     # the lower bound of the two-sided 90% bootstrap interval above zero (normal approximation).
     z90, threshold_pp = 1.645, 15
@@ -784,7 +749,6 @@ def main():
         },
         "translation_issues": translation_checks(tasks, ru),
         "translations_total": len(ru),
-        "baseline_skills": baseline_skill_checks(a.runner, tasks),
         "server_pinning": server_pinning(tool_json, selected_servers),
         "selected_servers_env": {
             sv: sorted(tool_json[sv].get("env", {}))
@@ -806,7 +770,7 @@ def main():
         "tuning_from_outside": {
             "stories": tuning_servers,
             "single_tasks": len(narrow) - sum(story_servers.values()),
-            "excluded_swapped_reference": swapped,
+            "expired_tasks": expired,
             "stories_not_used": {
                 sv: n for sv, n in story_servers.items() if sv not in tuning_servers
             },

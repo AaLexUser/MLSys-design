@@ -498,53 +498,6 @@
  },
  "translation_issues": [],
  "translations_total": 163,
- "baseline_skills": {
-  "app_store_research": {
-   "words": 672,
-   "says_no_environment_contract": true,
-   "benchmark_tool_names_mentioned": []
-  },
-  "bazi_reading": {
-   "words": 488,
-   "says_no_environment_contract": true,
-   "benchmark_tool_names_mentioned": []
-  },
-  "files_find_read": {
-   "words": 634,
-   "says_no_environment_contract": true,
-   "benchmark_tool_names_mentioned": []
-  },
-  "files_prepare": {
-   "words": 614,
-   "says_no_environment_contract": true,
-   "benchmark_tool_names_mentioned": []
-  },
-  "git_repo_state": {
-   "words": 604,
-   "says_no_environment_contract": true,
-   "benchmark_tool_names_mentioned": []
-  },
-  "hf_dataset_inspect": {
-   "words": 646,
-   "says_no_environment_contract": true,
-   "benchmark_tool_names_mentioned": []
-  },
-  "paper_fact_lookup": {
-   "words": 602,
-   "says_no_environment_contract": true,
-   "benchmark_tool_names_mentioned": []
-  },
-  "stock_quote_compare": {
-   "words": 629,
-   "says_no_environment_contract": true,
-   "benchmark_tool_names_mentioned": []
-  },
-  "table_data_lookup": {
-   "words": 525,
-   "says_no_environment_contract": true,
-   "benchmark_tool_names_mentioned": []
-  }
- },
  "server_pinning": {
   "Bazi": "unpinned (bazi-mcp)",
   "appinsightmcp": "unpinned (@jeromyfu/app-insight-mcp)",
@@ -608,9 +561,8 @@
    "wikipedia": 3
   },
   "single_tasks": 5,
-  "excluded_swapped_reference": [
-   "Q306",
-   "Q307"
+  "expired_tasks": [
+   "Q308"
   ],
   "stories_not_used": {
    "time": 3
