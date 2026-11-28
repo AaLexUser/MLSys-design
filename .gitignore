@@ -14,6 +14,7 @@ venv/
 .venv/
 env/
 ENV/
+uv.lock
 
 # Jupyter
 .ipynb_checkpoints/

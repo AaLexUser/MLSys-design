@@ -1,0 +1,103 @@
+{
+  "servers_needing_keys": [
+    "alphavantage",
+    "amap-maps",
+    "rijksmuseum-server",
+    "variflight"
+  ],
+  "china_only_servers": [
+    "12306-mcp",
+    "3rd_party_mcp_server_shuidi",
+    "amap-maps",
+    "bilibili",
+    "variflight",
+    "wuwa-mcp"
+  ],
+  "unavailable_servers": [
+    "datagov"
+  ],
+  "defective_reference_tasks": [
+    "Q121",
+    "Q162",
+    "Q200"
+  ],
+  "stories": {
+    "hf_dataset_inspect": [
+      "Q59",
+      "Q60",
+      "Q61",
+      "Q62",
+      "Q63",
+      "Q64",
+      "Q149",
+      "Q150",
+      "Q151"
+    ],
+    "paper_fact_lookup": [
+      "Q81",
+      "Q154",
+      "Q155",
+      "Q163",
+      "Q167",
+      "Q192",
+      "Q193"
+    ],
+    "files_find_read": [
+      "Q87",
+      "Q89",
+      "Q91",
+      "Q92",
+      "Q131",
+      "Q132",
+      "Q173",
+      "Q174",
+      "Q175"
+    ],
+    "files_prepare": [
+      "Q88",
+      "Q170",
+      "Q171",
+      "Q172",
+      "Q176"
+    ],
+    "git_repo_state": [
+      "Q93",
+      "Q94",
+      "Q95",
+      "Q133"
+    ],
+    "table_data_lookup": [
+      "Q21",
+      "Q22",
+      "Q128"
+    ],
+    "stock_quote_compare": [
+      "Q194",
+      "Q200",
+      "Q205",
+      "Q206",
+      "Q226",
+      "Q291",
+      "Q292",
+      "Q293",
+      "Q294",
+      "Q295",
+      "Q296",
+      "Q297",
+      "Q304"
+    ],
+    "app_store_research": [
+      "Q251",
+      "Q252",
+      "Q253",
+      "Q275",
+      "Q276",
+      "Q277"
+    ],
+    "bazi_reading": [
+      "Q190",
+      "Q214",
+      "Q224"
+    ]
+  }
+}
