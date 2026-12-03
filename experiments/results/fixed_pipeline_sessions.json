@@ -1,0 +1,198 @@
+[
+  {
+    "arm": "fixed_pipeline",
+    "story": "wikipedia_lookup",
+    "skill_name": "wikipedia-lookup",
+    "outcome": "EXTEND",
+    "draft_source": "<REPO_ROOT>/experiments/stage2/out/skills-baseline-v2-fair/wikipedia-lookup/SKILL.md",
+    "duration_s": 332.89,
+    "executor_runs": 10,
+    "leakage": {
+      "n_basket_queries": 5,
+      "n_flagged": 0,
+      "clean": true,
+      "flagged": []
+    },
+    "before_stats": {
+      "n_scenarios": 5,
+      "n_ok": 5,
+      "n_timeout": 0,
+      "tool_errors": 2,
+      "med_steps": 6.0,
+      "med_tokens": 375549
+    },
+    "after_stats": {
+      "n_scenarios": 5,
+      "n_ok": 5,
+      "n_timeout": 0,
+      "tool_errors": 2,
+      "med_steps": 5.0,
+      "med_tokens": 340038
+    },
+    "path": "<REPO_ROOT>/experiments/stage2/out/skills-fixed-pipeline/wikipedia-lookup/SKILL.md"
+  },
+  {
+    "arm": "fixed_pipeline",
+    "story": "web_page_extract",
+    "skill_name": "web-page-extract",
+    "outcome": "EXTEND",
+    "draft_source": "<REPO_ROOT>/experiments/stage2/out/skills-baseline-v2-fair/web-page-extract/SKILL.md",
+    "duration_s": 453.34,
+    "executor_runs": 10,
+    "leakage": {
+      "n_basket_queries": 5,
+      "n_flagged": 0,
+      "clean": true,
+      "flagged": []
+    },
+    "before_stats": {
+      "n_scenarios": 5,
+      "n_ok": 5,
+      "n_timeout": 0,
+      "tool_errors": 3,
+      "med_steps": 4.0,
+      "med_tokens": 268191
+    },
+    "after_stats": {
+      "n_scenarios": 5,
+      "n_ok": 5,
+      "n_timeout": 0,
+      "tool_errors": 1,
+      "med_steps": 3.0,
+      "med_tokens": 189301
+    },
+    "path": "<REPO_ROOT>/experiments/stage2/out/skills-fixed-pipeline/web-page-extract/SKILL.md"
+  },
+  {
+    "arm": "fixed_pipeline",
+    "story": "chinook_sql_analytics",
+    "skill_name": "chinook-sql-analytics",
+    "outcome": "EXTEND",
+    "draft_source": "<REPO_ROOT>/experiments/stage2/out/skills-baseline-v2-fair/chinook-sql-analytics/SKILL.md",
+    "duration_s": 245.51,
+    "executor_runs": 10,
+    "leakage": {
+      "n_basket_queries": 5,
+      "n_dropped_leakage": 0,
+      "n_flagged": 0,
+      "clean": true,
+      "flagged": []
+    },
+    "before_stats": {
+      "n_scenarios": 5,
+      "n_ok": 5,
+      "n_timeout": 0,
+      "tool_errors": 0,
+      "med_steps": 4.0,
+      "med_tokens": 161276
+    },
+    "after_stats": {
+      "n_scenarios": 5,
+      "n_ok": 5,
+      "n_timeout": 0,
+      "tool_errors": 0,
+      "med_steps": 2.0,
+      "med_tokens": 98066
+    },
+    "path": "<REPO_ROOT>/experiments/stage2/out/skills-fixed-pipeline/chinook-sql-analytics/SKILL.md"
+  },
+  {
+    "arm": "fixed_pipeline",
+    "story": "admission_excel_lookup",
+    "skill_name": "admission-excel-lookup",
+    "outcome": "EXTEND",
+    "draft_source": "<REPO_ROOT>/experiments/stage2/out/skills-baseline-v2-fair/admission-excel-lookup/SKILL.md",
+    "duration_s": 596.45,
+    "executor_runs": 10,
+    "leakage": {
+      "n_basket_queries": 5,
+      "n_dropped_leakage": 0,
+      "n_flagged": 0,
+      "clean": true,
+      "flagged": []
+    },
+    "before_stats": {
+      "n_scenarios": 5,
+      "n_ok": 5,
+      "n_timeout": 0,
+      "tool_errors": 0,
+      "med_steps": 6.0,
+      "med_tokens": 282702
+    },
+    "after_stats": {
+      "n_scenarios": 5,
+      "n_ok": 5,
+      "n_timeout": 0,
+      "tool_errors": 0,
+      "med_steps": 6.0,
+      "med_tokens": 288242
+    },
+    "path": "<REPO_ROOT>/experiments/stage2/out/skills-fixed-pipeline/admission-excel-lookup/SKILL.md"
+  },
+  {
+    "arm": "fixed_pipeline",
+    "story": "sql_dump_audit",
+    "skill_name": "sql-dump-audit",
+    "outcome": "EXTEND",
+    "draft_source": "<REPO_ROOT>/experiments/stage2/out/skills-baseline-v2-fair/sql-dump-audit/SKILL.md",
+    "duration_s": 570.15,
+    "executor_runs": 10,
+    "leakage": {
+      "n_basket_queries": 5,
+      "n_dropped_leakage": 0,
+      "n_flagged": 0,
+      "clean": true,
+      "flagged": []
+    },
+    "before_stats": {
+      "n_scenarios": 5,
+      "n_ok": 4,
+      "n_timeout": 1,
+      "tool_errors": 3,
+      "med_steps": 5.0,
+      "med_tokens": 346675
+    },
+    "after_stats": {
+      "n_scenarios": 5,
+      "n_ok": 5,
+      "n_timeout": 0,
+      "tool_errors": 1,
+      "med_steps": 3.0,
+      "med_tokens": 175683
+    },
+    "path": "<REPO_ROOT>/experiments/stage2/out/skills-fixed-pipeline/sql-dump-audit/SKILL.md"
+  },
+  {
+    "arm": "fixed_pipeline",
+    "story": "procurement_excel_audit",
+    "skill_name": "procurement-excel-audit",
+    "outcome": "EXTEND",
+    "draft_source": "<REPO_ROOT>/experiments/out/skills-baseline-v2-fair/procurement-excel-audit/SKILL.md",
+    "duration_s": 783.67,
+    "executor_runs": 10,
+    "leakage": {
+      "n_basket_queries": 5,
+      "n_dropped_leakage": 0,
+      "n_flagged": 0,
+      "clean": true,
+      "flagged": []
+    },
+    "before_stats": {
+      "n_scenarios": 5,
+      "n_ok": 5,
+      "n_timeout": 0,
+      "tool_errors": 7,
+      "med_steps": 17.0,
+      "med_tokens": 642260
+    },
+    "after_stats": {
+      "n_scenarios": 5,
+      "n_ok": 5,
+      "n_timeout": 0,
+      "tool_errors": 2,
+      "med_steps": 14.0,
+      "med_tokens": 429296
+    },
+    "path": "<REPO_ROOT>/experiments/out/skills-fixed-pipeline/procurement-excel-audit/SKILL.md"
+  }
+]

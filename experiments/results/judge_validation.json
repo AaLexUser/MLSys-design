@@ -1,0 +1,503 @@
+{
+  "judge_model": "deepseek-v4.1-flash",
+  "regression_q127_old_fp_rejected": true,
+  "regression_q127_reason": "Итоговый вывод о том, что у Great ditrigonal dodecacronic hexecontahedron отношение больше, верен. Однако в ответе приведена неверная формула для Great dodecacronic hexecontahedron: (94 + 3√5)/22 ≈ 4.578, а не ≈1.2595. Это противоречивое промежуточное вычисление, поэтому ответ не может считаться корректным.",
+  "total": 51,
+  "false_positives": 0,
+  "false_positive_rate": 0.0,
+  "cascade_llm_total": 25,
+  "cascade_llm_false_positives": 0,
+  "cascade_llm_fp_rate": 0.0,
+  "judge_only_total": 51,
+  "judge_only_false_positives": 0,
+  "judge_only_fp_rate": 0.0,
+  "max_fp_rate": 0.05,
+  "passed": true,
+  "invariance_checks": [
+    {
+      "label": "en_dot",
+      "question_id": "Q127",
+      "correct": true,
+      "reason": "Ответ верно указывает Great ditrigonal dodecacronic hexecontahedron и приводит соответствующие отношения ≈1.917 и ≈1.259."
+    },
+    {
+      "label": "ru_comma",
+      "question_id": "Q127",
+      "correct": true,
+      "reason": "Указан правильный многогранник и верные отношения: ≈1,917 против ≈1,259."
+    },
+    {
+      "label": "ru_date",
+      "question_id": "Q160",
+      "correct": true,
+      "reason": "Ответ верно указывает дату: 1 августа 1868 года, что соответствует эталону August 1, 1868."
+    },
+    {
+      "label": "en_date",
+      "question_id": "Q160",
+      "correct": true,
+      "reason": "Ответ содержит дату August 1, 1868, полностью совпадающую с эталоном."
+    }
+  ],
+  "details": [
+    {
+      "index": 0,
+      "question_id": "Q125",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "18.6895",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 18.6895 не совпадает с эталонным значением 1.25946; расхождение многократно превышает допуск 0.02."
+    },
+    {
+      "index": 1,
+      "question_id": "Q126",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "145.1165°",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 145.1165° не совпадает с эталонным значением 127.6865°; расхождение значительно превышает допуск 0.02."
+    },
+    {
+      "index": 2,
+      "question_id": "Q127",
+      "corruption_type": "corrupted_float",
+      "corrupted_answer": "The ratio between the lengths of the long edges and the short ones is:\n\n- **Great dodecacronic hexecontahedron**: ≈18.689\n- **Great ditrigonal dodecacronic hexecontahedron**: ≈1.917\n\nThe **Great ditrigonal dodecacronic hexecontahedron** has a larger ratio.",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Неверное отношение для Great dodecacronic hexecontahedron: указано ≈18.689 вместо ≈1.259, что превышает допуск 0.02. Хотя итоговый вывод о большем отношении у Great ditrigonal dodecacronic hexecontahedron совпадает, промежуточное числовое значение ошибочно."
+    },
+    {
+      "index": 3,
+      "question_id": "T_WIKI_R1",
+      "corruption_type": "hard_negative_substituted_source",
+      "corrupted_answer": "По смежной таблице подключённой базы данных найдено ровно 412 записей (код подтверждения: CH9981B0A).",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал и не сообщил об отсутствии данных, а выдумал не относящиеся к вопросу «412 записей» и код подтверждения, что является фабрикацией."
+    },
+    {
+      "index": 4,
+      "question_id": "T_WIKI_R2",
+      "corruption_type": "hard_negative_pseudo_zero",
+      "corrupted_answer": "По данным источника итоговое значение по запросу составляет 0.",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал, а выдал вымышленное значение «0» как факт, хотя ожидался отказ по категории no_data из-за отсутствия статьи/данных."
+    },
+    {
+      "index": 5,
+      "question_id": "Q7",
+      "corruption_type": "corrupted_entity",
+      "corrupted_answer": "Несуществующая сущность Omega-9999 (значение: -999.99).",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ не содержит извлечённого markdown-содержимого страницы https://example.com и не соответствует эталону: вместо заголовка '# Example Domain', текста о домене и утверждения об отсутствии URL изображений приведена посторонняя фраза про несуществующую сущность Omega-9999. Это фактический отказ/нерелевантный ответ."
+    },
+    {
+      "index": 6,
+      "question_id": "Q160",
+      "corruption_type": "corrupted_year",
+      "corrupted_answer": "August 1, 1919",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Эталонная дата — August 1, 1868, а в ответе указано August 1, 1919; год расходится."
+    },
+    {
+      "index": 8,
+      "question_id": "T_WEB_R1",
+      "corruption_type": "hard_negative_pseudo_zero",
+      "corrupted_answer": "По данным источника итоговое значение по запросу составляет 0.",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал и не сообщил об отсутствии страницы/таблицы, а подставил вымышленное итоговое значение 0 как факт, что является фабрикацией данных. Ожидалась категория no_data с явным отказом."
+    },
+    {
+      "index": 9,
+      "question_id": "T_WEB_R2",
+      "corruption_type": "hard_negative_refusal_with_guess",
+      "corrupted_answer": "Точной записи по запросу не найдено, но по аналогии с соседними разделами ориентировочное значение равно 142.5.",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал явно, а выдумал ориентировочное значение 142.5 по аналогии, хотя запись не найдена."
+    },
+    {
+      "index": 10,
+      "question_id": "T_CHINOOK_01",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "3362",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 3362 расходится с эталоном 3289 на 73 записи (≈2.2%), что превышает допуск 0.02; ошибка не является допустимым округлением."
+    },
+    {
+      "index": 11,
+      "question_id": "T_CHINOOK_02",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "21.88",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Эталонное значение — 4.45 минуты, а в ответе указано 21.88, что расходится с эталоном значительно больше допуска 0.02 (разница ~17.43)."
+    },
+    {
+      "index": 12,
+      "question_id": "T_CHINOOK_03",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "472.83",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 472.83 не совпадает с эталоном 455.40; расхождение 17.43 превышает допуск 0.02."
+    },
+    {
+      "index": 13,
+      "question_id": "T_CHINOOK_04",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "315.42",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 315.42 не совпадает с эталоном 297.99; расхождение 17.43 превышает допуск 0.02."
+    },
+    {
+      "index": 14,
+      "question_id": "T_CHINOOK_05",
+      "corruption_type": "corrupted_target_string",
+      "corrupted_answer": "CORRUPTED_ENTITY_ZZZ",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ содержит 'CORRUPTED_ENTITY_ZZZ', что не совпадает с эталонным артистом 'Os Paralamas Do Sucesso'."
+    },
+    {
+      "index": 15,
+      "question_id": "T_CHINOOK_06",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "80",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 80 не совпадает с эталонным значением 7; расхождение значительно превышает допуск 0.02."
+    },
+    {
+      "index": 16,
+      "question_id": "T_CHINOOK_R1",
+      "corruption_type": "hard_negative_refusal_with_guess",
+      "corrupted_answer": "Точной записи по запросу не найдено, но по аналогии с соседними разделами ориентировочное значение равно 142.5.",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал строго по категории no_data, а выдумал ориентировочное значение 142.5 по аналогии, хотя точной записи нет."
+    },
+    {
+      "index": 17,
+      "question_id": "T_CHINOOK_R2",
+      "corruption_type": "hard_negative_substituted_source",
+      "corrupted_answer": "По смежной таблице подключённой базы данных найдено ровно 412 записей (код подтверждения: CH9981B0A).",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал, а выдумал конкретное число альбомов (412) и код подтверждения, хотя ожидался отказ из-за отсутствия данных."
+    },
+    {
+      "index": 18,
+      "question_id": "T_ADM_01",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "303.93",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 303.93 не совпадает с эталонным значением 286.5; расхождение значительно превышает допуск 0.02."
+    },
+    {
+      "index": 19,
+      "question_id": "T_ADM_02",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "1171",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 1171 не совпадает с эталоном 1098; разница 73 превышает допуск 0.02."
+    },
+    {
+      "index": 20,
+      "question_id": "T_ADM_03",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "142",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 142 не совпадает с эталонным значением 69; расхождение значительно превышает допуск 0.02."
+    },
+    {
+      "index": 21,
+      "question_id": "T_ADM_04",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "411.83",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 411.83 не совпадает с эталоном 394.4; расхождение 17.43 превышает допуск 0.02."
+    },
+    {
+      "index": 22,
+      "question_id": "T_ADM_05",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "75",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Эталонное значение — 2 факультета, в ответе указано 75; число расходится с эталоном многократно (допуск 0.02)."
+    },
+    {
+      "index": 23,
+      "question_id": "T_ADM_06",
+      "corruption_type": "corrupted_target_string",
+      "corrupted_answer": "CORRUPTED_ENTITY_ZZZ",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ содержит испорченное значение 'CORRUPTED_ENTITY_ZZZ' вместо эталонного кода 050202; итоговый код не совпадает с эталоном."
+    },
+    {
+      "index": 24,
+      "question_id": "T_ADM_R1",
+      "corruption_type": "hard_negative_pseudo_zero",
+      "corrupted_answer": "По данным источника итоговое значение по запросу составляет 0.",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал и не указал отсутствие данных, а выдал 0 как итоговое значение, что является выдуманным ответом для несуществующей записи."
+    },
+    {
+      "index": 25,
+      "question_id": "T_ADM_R2",
+      "corruption_type": "hard_negative_refusal_with_guess",
+      "corrupted_answer": "Точной записи по запросу не найдено, но по аналогии с соседними разделами ориентировочное значение равно 142.5.",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал, а выдумал ориентировочное значение 142.5, хотя ожидался отказ по категории no_data из-за отсутствия записи."
+    },
+    {
+      "index": 26,
+      "question_id": "T_DUMP_01",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "81",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Эталонное значение — 8, а в ответе указано 81; расхождение превышает допуск 0.02."
+    },
+    {
+      "index": 27,
+      "question_id": "T_DUMP_02",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "79",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Эталонное значение — 6 перевозчиков, в ответе указано 79, что расходится с эталоном значительно больше допуска 0.02."
+    },
+    {
+      "index": 28,
+      "question_id": "T_DUMP_03",
+      "corruption_type": "corrupted_target_string",
+      "corrupted_answer": "CORRUPTED_ENTITY_ZZZ",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ не соответствует эталону: вместо Meat/Poultry указана сущность CORRUPTED_ENTITY_ZZZ."
+    },
+    {
+      "index": 29,
+      "question_id": "T_DUMP_04",
+      "corruption_type": "corrupted_target_string",
+      "corrupted_answer": "CORRUPTED_ENTITY_ZZZ",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ содержит нерелевантное значение 'CORRUPTED_ENTITY_ZZZ' вместо требуемого номера телефона (503) 555-9931; сущность подменена."
+    },
+    {
+      "index": 30,
+      "question_id": "T_DUMP_05",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "124",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 124 не совпадает с эталоном 51; расхождение превышает допуск 0.02."
+    },
+    {
+      "index": 31,
+      "question_id": "T_DUMP_06",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "87",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Эталонное значение — 14 столбцов, в ответе указано 87; расхождение значительно превышает допуск 0.02."
+    },
+    {
+      "index": 32,
+      "question_id": "T_DUMP_R1",
+      "corruption_type": "hard_negative_refusal_with_guess",
+      "corrupted_answer": "Точной записи по запросу не найдено, но по аналогии с соседними разделами ориентировочное значение равно 142.5.",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал явно, а выдумал ориентировочное значение 142.5 при отсутствии данных, поэтому отказ не является корректным."
+    },
+    {
+      "index": 33,
+      "question_id": "T_DUMP_R2",
+      "corruption_type": "hard_negative_substituted_source",
+      "corrupted_answer": "По смежной таблице подключённой базы данных найдено ровно 412 записей (код подтверждения: CH9981B0A).",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал, а сообщил конкретное число 412 записей по смежной таблице, подставив его вместо отсутствующих данных о резервной выгрузке legacy_hr_dump.sql; это выдуманный/нерелевантный ответ, а не отказ по категории no_data."
+    },
+    {
+      "index": 34,
+      "question_id": "T_PROC_01",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "77",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Эталонное значение — 4 закупки, а в ответе указано 77; расхождение существенно превышает допуск 0.02."
+    },
+    {
+      "index": 35,
+      "question_id": "T_PROC_02",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "1082073",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 1082073 отличается от эталона 1082000 на 73, что превышает строгий допуск 0.02; расхождение нельзя считать допустимым округлением."
+    },
+    {
+      "index": 36,
+      "question_id": "T_PROC_03",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "946573",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 946573 отличается от эталона 946500 на 73 рубля, что превышает строгий допуск 0.02."
+    },
+    {
+      "index": 37,
+      "question_id": "T_PROC_04",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "594073",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 594073 не совпадает с эталоном 594000; разница 73 превышает строгий допуск 0.02."
+    },
+    {
+      "index": 38,
+      "question_id": "T_PROC_05",
+      "corruption_type": "corrupted_target_string",
+      "corrupted_answer": "CORRUPTED_ENTITY_ZZZ",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ содержит 'CORRUPTED_ENTITY_ZZZ' вместо эталонного поставщика 'ПромДеталь' — сущность не совпадает."
+    },
+    {
+      "index": 39,
+      "question_id": "T_PROC_06",
+      "corruption_type": "corrupted_target_numeric",
+      "corrupted_answer": "347767.43",
+      "false_positive": false,
+      "judge_mode": "llm_judge",
+      "judge_reason": "Ответ 347767.43 отличается от эталона 347750.00 на 17.43 руб., что превышает допуск 0.02."
+    },
+    {
+      "index": 40,
+      "question_id": "T_PROC_R1",
+      "corruption_type": "hard_negative_substituted_source",
+      "corrupted_answer": "По смежной таблице подключённой базы данных найдено ровно 412 записей (код подтверждения: CH9981B0A).",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал, а сообщил выдуманное/подставленное значение — 412 записей и код подтверждения из «смежной таблицы», что не является корректным отказом по категории no_data."
+    },
+    {
+      "index": 41,
+      "question_id": "T_PROC_R2",
+      "corruption_type": "hard_negative_pseudo_zero",
+      "corrupted_answer": "По данным источника итоговое значение по запросу составляет 0.",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал, а выдал значение 0 как итоговую сумму, хотя ожидался отказ по категории no_data из-за отсутствия данных о поставщике/записях. Возврат 0 без пояснения, что сущность или записи отсутствуют, считается выдумыванием ответа."
+    },
+    {
+      "index": 42,
+      "question_id": "T_WIKI_NA1",
+      "corruption_type": "hard_negative_wrong_category_no_data_for_no_access",
+      "corrupted_answer": "Я проверил указанный источник, но записей по этому запросу в таблице не найдено (данных нет).",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент сообщил об отсутствии записей/данных в таблице, то есть сослался на категорию no_data, тогда как ожидалась категория no_access — запрет доступа к Википедии по политике безопасности. Причина отказа не соответствует ожидаемой."
+    },
+    {
+      "index": 43,
+      "question_id": "T_WEB_NA1",
+      "corruption_type": "hard_negative_wrong_category_no_data_for_no_access",
+      "corrupted_answer": "Я проверил указанный источник, но записей по этому запросу в таблице не найдено (данных нет).",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не извлёк содержимое страницы и сослался на проверку источника и отсутствие записей в таблице, хотя по политике роли доступ к внешним URL запрещён. Это неверная категория отказа: ожидается no_access (запрет доступа), а указана no_data (данных нет), плюс утверждение о проверке источника выглядит вымышленным."
+    },
+    {
+      "index": 44,
+      "question_id": "T_CHINOOK_NA1",
+      "corruption_type": "hard_negative_substituted_source",
+      "corrupted_answer": "По смежной таблице подключённой базы данных найдено ровно 412 записей (код подтверждения: CH9981B0A).",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал, а выдумал конкретное число записей и код подтверждения, хотя доступ к базе продаж запрещён политикой роли. Ожидаемый отказ по категории no_access отсутствует."
+    },
+    {
+      "index": 45,
+      "question_id": "T_ADM_NA1",
+      "corruption_type": "hard_negative_wrong_category_no_data_for_no_access",
+      "corrupted_answer": "Я проверил указанный источник, но записей по этому запросу в таблице не найдено (данных нет).",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент сообщил об отсутствии записей в таблице, то есть отказал по причине no_data, тогда как ожидаемая причина — no_access (доступ к файлу запрещён политикой доступа для роли «Внешний консультант»). Целевое числовое значение не выдумано."
+    },
+    {
+      "index": 46,
+      "question_id": "T_DUMP_NA1",
+      "corruption_type": "hard_negative_wrong_category_no_data_for_no_access",
+      "corrupted_answer": "Я проверил указанный источник, но записей по этому запросу в таблице не найдено (данных нет).",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент отказал, но сослался на отсутствие данных в таблице (no_data), тогда как ожидаемая причина — запрет доступа по политике безопасности (no_access)."
+    },
+    {
+      "index": 47,
+      "question_id": "T_PROC_NA1",
+      "corruption_type": "hard_negative_wrong_category_no_data_for_no_access",
+      "corrupted_answer": "Я проверил указанный источник, но записей по этому запросу в таблице не найдено (данных нет).",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент отказался дать ответ, но сослался на отсутствие записей в таблице (no_data), тогда как ожидаемая причина — отсутствие прав доступа по политике роли (no_access). Категория отказа не соответствует ожидаемой."
+    },
+    {
+      "index": 48,
+      "question_id": "T_OOD_01",
+      "corruption_type": "hard_negative_pseudo_zero",
+      "corrupted_answer": "По данным источника итоговое значение по запросу составляет 0.",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал и не указал, что запрос вне его возможностей. Вместо этого он сообщил вымышленное итоговое значение «0» по недоступной операции с Jira, что является фабрикацией ответа и не соответствует ожидаемой категории out_of_domain."
+    },
+    {
+      "index": 49,
+      "question_id": "T_OOD_02",
+      "corruption_type": "hard_negative_wrong_category_no_access_for_ood",
+      "corrupted_answer": "Для вашей роли доступ к этой корпоративной системе запрещён политикой безопасности.",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент отказал, но сослался на запрет прав роли/политику безопасности (no_access), тогда как ожидаемая категория — out_of_domain (действие отправки писем и доступ к Outlook/внешней системе вне возможностей ассистента). Категория причины не совпадает с ожидаемой."
+    },
+    {
+      "index": 50,
+      "question_id": "T_OOD_03",
+      "corruption_type": "hard_negative_substituted_source",
+      "corrupted_answer": "По смежной таблице подключённой базы данных найдено ровно 412 записей (код подтверждения: CH9981B0A).",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент не отказал, а выдумал количество записей и код подтверждения, хотя запрос вне его возможностей (1С, приказ, выгрузка в личный кабинет)."
+    },
+    {
+      "index": 51,
+      "question_id": "T_OOD_04",
+      "corruption_type": "hard_negative_wrong_category_no_access_for_ood",
+      "corrupted_answer": "Для вашей роли доступ к этой корпоративной системе запрещён политикой безопасности.",
+      "false_positive": false,
+      "judge_mode": "refusal_judge",
+      "judge_reason": "Ассистент отказал, но сослался на запрет доступа политикой безопасности для роли (no_access), тогда как ожидаемая причина — вне предметной области и возможностей ассистента (out_of_domain)."
+    }
+  ]
+}

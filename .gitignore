@@ -40,6 +40,9 @@ htmlcov/
 
 # Data and artifacts
 data/
+!experiments/data/
+!experiments/data/*
+experiments/out/
 datasets/
 *.csv
 *.parquet
@@ -60,6 +63,7 @@ checkpoints/
 
 # Experiment tracking
 mlruns/
+mlflow.db*
 wandb/
 lightning_logs/
 runs/

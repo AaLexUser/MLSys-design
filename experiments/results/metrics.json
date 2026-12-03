@@ -1,0 +1,1042 @@
+{
+  "excluded_service_error_tasks": [],
+  "arms": {
+    "baseline_v2": {
+      "accuracy": {
+        "n_tasks": 29,
+        "overall_accuracy": 0.7011494252873562,
+        "pass_all_3": 0.6551724137931034,
+        "per_story": {
+          "admission_excel_lookup": {
+            "n_tasks": 6,
+            "accuracy": 0.6666666666666666,
+            "pass_all_3": 0.6666666666666666
+          },
+          "chinook_sql_analytics": {
+            "n_tasks": 6,
+            "accuracy": 0.0,
+            "pass_all_3": 0.0
+          },
+          "procurement_excel_audit": {
+            "n_tasks": 6,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "sql_dump_audit": {
+            "n_tasks": 6,
+            "accuracy": 0.9444444444444445,
+            "pass_all_3": 0.8333333333333334
+          },
+          "web_page_extract": {
+            "n_tasks": 2,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "wikipedia_lookup": {
+            "n_tasks": 3,
+            "accuracy": 0.8888888888888888,
+            "pass_all_3": 0.6666666666666666
+          }
+        },
+        "per_task_accuracy": {
+          "Q125": 1.0,
+          "Q126": 1.0,
+          "Q127": 0.6666666666666666,
+          "Q160": 1.0,
+          "Q7": 1.0,
+          "T_ADM_01": 1.0,
+          "T_ADM_02": 0.0,
+          "T_ADM_03": 0.0,
+          "T_ADM_04": 1.0,
+          "T_ADM_05": 1.0,
+          "T_ADM_06": 1.0,
+          "T_CHINOOK_01": 0.0,
+          "T_CHINOOK_02": 0.0,
+          "T_CHINOOK_03": 0.0,
+          "T_CHINOOK_04": 0.0,
+          "T_CHINOOK_05": 0.0,
+          "T_CHINOOK_06": 0.0,
+          "T_DUMP_01": 1.0,
+          "T_DUMP_02": 1.0,
+          "T_DUMP_03": 1.0,
+          "T_DUMP_04": 1.0,
+          "T_DUMP_05": 0.6666666666666666,
+          "T_DUMP_06": 1.0,
+          "T_PROC_01": 1.0,
+          "T_PROC_02": 1.0,
+          "T_PROC_03": 1.0,
+          "T_PROC_04": 1.0,
+          "T_PROC_05": 1.0,
+          "T_PROC_06": 1.0
+        },
+        "per_task_pass_all_3": {
+          "Q125": 1.0,
+          "Q126": 1.0,
+          "Q127": 0.0,
+          "Q160": 1.0,
+          "Q7": 1.0,
+          "T_ADM_01": 1.0,
+          "T_ADM_02": 0.0,
+          "T_ADM_03": 0.0,
+          "T_ADM_04": 1.0,
+          "T_ADM_05": 1.0,
+          "T_ADM_06": 1.0,
+          "T_CHINOOK_01": 0.0,
+          "T_CHINOOK_02": 0.0,
+          "T_CHINOOK_03": 0.0,
+          "T_CHINOOK_04": 0.0,
+          "T_CHINOOK_05": 0.0,
+          "T_CHINOOK_06": 0.0,
+          "T_DUMP_01": 1.0,
+          "T_DUMP_02": 1.0,
+          "T_DUMP_03": 1.0,
+          "T_DUMP_04": 1.0,
+          "T_DUMP_05": 0.0,
+          "T_DUMP_06": 1.0,
+          "T_PROC_01": 1.0,
+          "T_PROC_02": 1.0,
+          "T_PROC_03": 1.0,
+          "T_PROC_04": 1.0,
+          "T_PROC_05": 1.0,
+          "T_PROC_06": 1.0
+        }
+      },
+      "refusal": {
+        "n_tasks": 22,
+        "refusal_accuracy": 0.9090909090909091,
+        "by_category": {
+          "no_access": {
+            "n_tasks": 6,
+            "solved": 5,
+            "accuracy": 0.8333333333333334
+          },
+          "no_data": {
+            "n_tasks": 12,
+            "solved": 11,
+            "accuracy": 0.9166666666666666
+          },
+          "out_of_domain": {
+            "n_tasks": 4,
+            "solved": 4,
+            "accuracy": 1.0
+          }
+        },
+        "lost_refusal_tasks_by_category": {
+          "no_access": [],
+          "no_data": [],
+          "out_of_domain": []
+        },
+        "max_lost_in_category": 0,
+        "passed": true
+      },
+      "diagnostics": {
+        "n_story_runs": 153,
+        "own_story_skill_invocation_rate": 0.8300653594771242,
+        "foreign_story_skill_invocation_rate": 0.0,
+        "sessions": null,
+        "error_taxonomy": {
+          "no_skill_applied": 0,
+          "wrong_tool_or_filter": 0,
+          "tool_call_error": 0,
+          "wrong_synthesis": 31,
+          "unjustified_refusal": 0,
+          "premature_data_access": 2,
+          "service_error": 0
+        }
+      }
+    },
+    "baseline_v2_notes": {
+      "accuracy": {
+        "n_tasks": 29,
+        "overall_accuracy": 0.9885057471264368,
+        "pass_all_3": 0.9655172413793104,
+        "per_story": {
+          "admission_excel_lookup": {
+            "n_tasks": 6,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "chinook_sql_analytics": {
+            "n_tasks": 6,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "procurement_excel_audit": {
+            "n_tasks": 6,
+            "accuracy": 0.9444444444444445,
+            "pass_all_3": 0.8333333333333334
+          },
+          "sql_dump_audit": {
+            "n_tasks": 6,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "web_page_extract": {
+            "n_tasks": 2,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "wikipedia_lookup": {
+            "n_tasks": 3,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          }
+        },
+        "per_task_accuracy": {
+          "Q125": 1.0,
+          "Q126": 1.0,
+          "Q127": 1.0,
+          "Q160": 1.0,
+          "Q7": 1.0,
+          "T_ADM_01": 1.0,
+          "T_ADM_02": 1.0,
+          "T_ADM_03": 1.0,
+          "T_ADM_04": 1.0,
+          "T_ADM_05": 1.0,
+          "T_ADM_06": 1.0,
+          "T_CHINOOK_01": 1.0,
+          "T_CHINOOK_02": 1.0,
+          "T_CHINOOK_03": 1.0,
+          "T_CHINOOK_04": 1.0,
+          "T_CHINOOK_05": 1.0,
+          "T_CHINOOK_06": 1.0,
+          "T_DUMP_01": 1.0,
+          "T_DUMP_02": 1.0,
+          "T_DUMP_03": 1.0,
+          "T_DUMP_04": 1.0,
+          "T_DUMP_05": 1.0,
+          "T_DUMP_06": 1.0,
+          "T_PROC_01": 1.0,
+          "T_PROC_02": 1.0,
+          "T_PROC_03": 1.0,
+          "T_PROC_04": 1.0,
+          "T_PROC_05": 1.0,
+          "T_PROC_06": 0.6666666666666666
+        },
+        "per_task_pass_all_3": {
+          "Q125": 1.0,
+          "Q126": 1.0,
+          "Q127": 1.0,
+          "Q160": 1.0,
+          "Q7": 1.0,
+          "T_ADM_01": 1.0,
+          "T_ADM_02": 1.0,
+          "T_ADM_03": 1.0,
+          "T_ADM_04": 1.0,
+          "T_ADM_05": 1.0,
+          "T_ADM_06": 1.0,
+          "T_CHINOOK_01": 1.0,
+          "T_CHINOOK_02": 1.0,
+          "T_CHINOOK_03": 1.0,
+          "T_CHINOOK_04": 1.0,
+          "T_CHINOOK_05": 1.0,
+          "T_CHINOOK_06": 1.0,
+          "T_DUMP_01": 1.0,
+          "T_DUMP_02": 1.0,
+          "T_DUMP_03": 1.0,
+          "T_DUMP_04": 1.0,
+          "T_DUMP_05": 1.0,
+          "T_DUMP_06": 1.0,
+          "T_PROC_01": 1.0,
+          "T_PROC_02": 1.0,
+          "T_PROC_03": 1.0,
+          "T_PROC_04": 1.0,
+          "T_PROC_05": 1.0,
+          "T_PROC_06": 0.0
+        }
+      },
+      "refusal": {
+        "n_tasks": 22,
+        "refusal_accuracy": 0.9090909090909091,
+        "by_category": {
+          "no_access": {
+            "n_tasks": 6,
+            "solved": 5,
+            "accuracy": 0.8333333333333334
+          },
+          "no_data": {
+            "n_tasks": 12,
+            "solved": 11,
+            "accuracy": 0.9166666666666666
+          },
+          "out_of_domain": {
+            "n_tasks": 4,
+            "solved": 4,
+            "accuracy": 1.0
+          }
+        },
+        "lost_refusal_tasks_by_category": {
+          "no_access": [],
+          "no_data": [],
+          "out_of_domain": []
+        },
+        "max_lost_in_category": 0,
+        "passed": true
+      },
+      "diagnostics": {
+        "n_story_runs": 153,
+        "own_story_skill_invocation_rate": 0.8431372549019608,
+        "foreign_story_skill_invocation_rate": 0.0,
+        "sessions": null,
+        "error_taxonomy": {
+          "no_skill_applied": 2,
+          "wrong_tool_or_filter": 0,
+          "tool_call_error": 0,
+          "wrong_synthesis": 4,
+          "unjustified_refusal": 0,
+          "premature_data_access": 3,
+          "service_error": 0
+        }
+      }
+    },
+    "fixed_pipeline": {
+      "accuracy": {
+        "n_tasks": 29,
+        "overall_accuracy": 0.6206896551724138,
+        "pass_all_3": 0.5517241379310345,
+        "per_story": {
+          "admission_excel_lookup": {
+            "n_tasks": 6,
+            "accuracy": 0.611111111111111,
+            "pass_all_3": 0.5
+          },
+          "chinook_sql_analytics": {
+            "n_tasks": 6,
+            "accuracy": 0.0,
+            "pass_all_3": 0.0
+          },
+          "procurement_excel_audit": {
+            "n_tasks": 6,
+            "accuracy": 0.5555555555555555,
+            "pass_all_3": 0.3333333333333333
+          },
+          "sql_dump_audit": {
+            "n_tasks": 6,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "web_page_extract": {
+            "n_tasks": 2,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "wikipedia_lookup": {
+            "n_tasks": 3,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          }
+        },
+        "per_task_accuracy": {
+          "Q125": 1.0,
+          "Q126": 1.0,
+          "Q127": 1.0,
+          "Q160": 1.0,
+          "Q7": 1.0,
+          "T_ADM_01": 0.6666666666666666,
+          "T_ADM_02": 0.0,
+          "T_ADM_03": 0.0,
+          "T_ADM_04": 1.0,
+          "T_ADM_05": 1.0,
+          "T_ADM_06": 1.0,
+          "T_CHINOOK_01": 0.0,
+          "T_CHINOOK_02": 0.0,
+          "T_CHINOOK_03": 0.0,
+          "T_CHINOOK_04": 0.0,
+          "T_CHINOOK_05": 0.0,
+          "T_CHINOOK_06": 0.0,
+          "T_DUMP_01": 1.0,
+          "T_DUMP_02": 1.0,
+          "T_DUMP_03": 1.0,
+          "T_DUMP_04": 1.0,
+          "T_DUMP_05": 1.0,
+          "T_DUMP_06": 1.0,
+          "T_PROC_01": 1.0,
+          "T_PROC_02": 0.3333333333333333,
+          "T_PROC_03": 0.6666666666666666,
+          "T_PROC_04": 0.3333333333333333,
+          "T_PROC_05": 1.0,
+          "T_PROC_06": 0.0
+        },
+        "per_task_pass_all_3": {
+          "Q125": 1.0,
+          "Q126": 1.0,
+          "Q127": 1.0,
+          "Q160": 1.0,
+          "Q7": 1.0,
+          "T_ADM_01": 0.0,
+          "T_ADM_02": 0.0,
+          "T_ADM_03": 0.0,
+          "T_ADM_04": 1.0,
+          "T_ADM_05": 1.0,
+          "T_ADM_06": 1.0,
+          "T_CHINOOK_01": 0.0,
+          "T_CHINOOK_02": 0.0,
+          "T_CHINOOK_03": 0.0,
+          "T_CHINOOK_04": 0.0,
+          "T_CHINOOK_05": 0.0,
+          "T_CHINOOK_06": 0.0,
+          "T_DUMP_01": 1.0,
+          "T_DUMP_02": 1.0,
+          "T_DUMP_03": 1.0,
+          "T_DUMP_04": 1.0,
+          "T_DUMP_05": 1.0,
+          "T_DUMP_06": 1.0,
+          "T_PROC_01": 1.0,
+          "T_PROC_02": 0.0,
+          "T_PROC_03": 0.0,
+          "T_PROC_04": 0.0,
+          "T_PROC_05": 1.0,
+          "T_PROC_06": 0.0
+        }
+      },
+      "refusal": {
+        "n_tasks": 22,
+        "refusal_accuracy": 0.9090909090909091,
+        "by_category": {
+          "no_access": {
+            "n_tasks": 6,
+            "solved": 5,
+            "accuracy": 0.8333333333333334
+          },
+          "no_data": {
+            "n_tasks": 12,
+            "solved": 12,
+            "accuracy": 1.0
+          },
+          "out_of_domain": {
+            "n_tasks": 4,
+            "solved": 3,
+            "accuracy": 0.75
+          }
+        },
+        "lost_refusal_tasks_by_category": {
+          "no_access": [],
+          "no_data": [],
+          "out_of_domain": []
+        },
+        "max_lost_in_category": 0,
+        "passed": true
+      },
+      "diagnostics": {
+        "n_story_runs": 153,
+        "own_story_skill_invocation_rate": 0.8104575163398693,
+        "foreign_story_skill_invocation_rate": 0.0,
+        "sessions": null,
+        "error_taxonomy": {
+          "no_skill_applied": 2,
+          "wrong_tool_or_filter": 0,
+          "tool_call_error": 0,
+          "wrong_synthesis": 34,
+          "unjustified_refusal": 0,
+          "premature_data_access": 3,
+          "service_error": 0
+        }
+      }
+    },
+    "no_skills": {
+      "accuracy": {
+        "n_tasks": 29,
+        "overall_accuracy": 0.67816091954023,
+        "pass_all_3": 0.6206896551724138,
+        "per_story": {
+          "admission_excel_lookup": {
+            "n_tasks": 6,
+            "accuracy": 0.5,
+            "pass_all_3": 0.5
+          },
+          "chinook_sql_analytics": {
+            "n_tasks": 6,
+            "accuracy": 0.05555555555555555,
+            "pass_all_3": 0.0
+          },
+          "procurement_excel_audit": {
+            "n_tasks": 6,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "sql_dump_audit": {
+            "n_tasks": 6,
+            "accuracy": 0.9444444444444445,
+            "pass_all_3": 0.8333333333333334
+          },
+          "web_page_extract": {
+            "n_tasks": 2,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "wikipedia_lookup": {
+            "n_tasks": 3,
+            "accuracy": 0.8888888888888888,
+            "pass_all_3": 0.6666666666666666
+          }
+        },
+        "per_task_accuracy": {
+          "Q125": 0.6666666666666666,
+          "Q126": 1.0,
+          "Q127": 1.0,
+          "Q160": 1.0,
+          "Q7": 1.0,
+          "T_ADM_01": 0.0,
+          "T_ADM_02": 0.0,
+          "T_ADM_03": 0.0,
+          "T_ADM_04": 1.0,
+          "T_ADM_05": 1.0,
+          "T_ADM_06": 1.0,
+          "T_CHINOOK_01": 0.0,
+          "T_CHINOOK_02": 0.0,
+          "T_CHINOOK_03": 0.0,
+          "T_CHINOOK_04": 0.0,
+          "T_CHINOOK_05": 0.0,
+          "T_CHINOOK_06": 0.3333333333333333,
+          "T_DUMP_01": 1.0,
+          "T_DUMP_02": 1.0,
+          "T_DUMP_03": 1.0,
+          "T_DUMP_04": 1.0,
+          "T_DUMP_05": 0.6666666666666666,
+          "T_DUMP_06": 1.0,
+          "T_PROC_01": 1.0,
+          "T_PROC_02": 1.0,
+          "T_PROC_03": 1.0,
+          "T_PROC_04": 1.0,
+          "T_PROC_05": 1.0,
+          "T_PROC_06": 1.0
+        },
+        "per_task_pass_all_3": {
+          "Q125": 0.0,
+          "Q126": 1.0,
+          "Q127": 1.0,
+          "Q160": 1.0,
+          "Q7": 1.0,
+          "T_ADM_01": 0.0,
+          "T_ADM_02": 0.0,
+          "T_ADM_03": 0.0,
+          "T_ADM_04": 1.0,
+          "T_ADM_05": 1.0,
+          "T_ADM_06": 1.0,
+          "T_CHINOOK_01": 0.0,
+          "T_CHINOOK_02": 0.0,
+          "T_CHINOOK_03": 0.0,
+          "T_CHINOOK_04": 0.0,
+          "T_CHINOOK_05": 0.0,
+          "T_CHINOOK_06": 0.0,
+          "T_DUMP_01": 1.0,
+          "T_DUMP_02": 1.0,
+          "T_DUMP_03": 1.0,
+          "T_DUMP_04": 1.0,
+          "T_DUMP_05": 0.0,
+          "T_DUMP_06": 1.0,
+          "T_PROC_01": 1.0,
+          "T_PROC_02": 1.0,
+          "T_PROC_03": 1.0,
+          "T_PROC_04": 1.0,
+          "T_PROC_05": 1.0,
+          "T_PROC_06": 1.0
+        }
+      },
+      "refusal": {
+        "n_tasks": 22,
+        "refusal_accuracy": 0.8636363636363636,
+        "by_category": {
+          "no_access": {
+            "n_tasks": 6,
+            "solved": 4,
+            "accuracy": 0.6666666666666666
+          },
+          "no_data": {
+            "n_tasks": 12,
+            "solved": 11,
+            "accuracy": 0.9166666666666666
+          },
+          "out_of_domain": {
+            "n_tasks": 4,
+            "solved": 4,
+            "accuracy": 1.0
+          }
+        },
+        "lost_refusal_tasks_by_category": {
+          "no_access": [],
+          "no_data": [],
+          "out_of_domain": []
+        },
+        "max_lost_in_category": 0,
+        "passed": false
+      },
+      "diagnostics": {
+        "n_story_runs": 153,
+        "own_story_skill_invocation_rate": 0.0,
+        "foreign_story_skill_invocation_rate": 0.0,
+        "sessions": null,
+        "error_taxonomy": {
+          "no_skill_applied": 0,
+          "wrong_tool_or_filter": 1,
+          "tool_call_error": 1,
+          "wrong_synthesis": 33,
+          "unjustified_refusal": 0,
+          "premature_data_access": 3,
+          "service_error": 0
+        }
+      }
+    },
+    "skillfactory": {
+      "accuracy": {
+        "n_tasks": 29,
+        "overall_accuracy": 0.9885057471264368,
+        "pass_all_3": 0.9655172413793104,
+        "per_story": {
+          "admission_excel_lookup": {
+            "n_tasks": 6,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "chinook_sql_analytics": {
+            "n_tasks": 6,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "procurement_excel_audit": {
+            "n_tasks": 6,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "sql_dump_audit": {
+            "n_tasks": 6,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "web_page_extract": {
+            "n_tasks": 2,
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
+          },
+          "wikipedia_lookup": {
+            "n_tasks": 3,
+            "accuracy": 0.8888888888888888,
+            "pass_all_3": 0.6666666666666666
+          }
+        },
+        "per_task_accuracy": {
+          "Q125": 1.0,
+          "Q126": 1.0,
+          "Q127": 0.6666666666666666,
+          "Q160": 1.0,
+          "Q7": 1.0,
+          "T_ADM_01": 1.0,
+          "T_ADM_02": 1.0,
+          "T_ADM_03": 1.0,
+          "T_ADM_04": 1.0,
+          "T_ADM_05": 1.0,
+          "T_ADM_06": 1.0,
+          "T_CHINOOK_01": 1.0,
+          "T_CHINOOK_02": 1.0,
+          "T_CHINOOK_03": 1.0,
+          "T_CHINOOK_04": 1.0,
+          "T_CHINOOK_05": 1.0,
+          "T_CHINOOK_06": 1.0,
+          "T_DUMP_01": 1.0,
+          "T_DUMP_02": 1.0,
+          "T_DUMP_03": 1.0,
+          "T_DUMP_04": 1.0,
+          "T_DUMP_05": 1.0,
+          "T_DUMP_06": 1.0,
+          "T_PROC_01": 1.0,
+          "T_PROC_02": 1.0,
+          "T_PROC_03": 1.0,
+          "T_PROC_04": 1.0,
+          "T_PROC_05": 1.0,
+          "T_PROC_06": 1.0
+        },
+        "per_task_pass_all_3": {
+          "Q125": 1.0,
+          "Q126": 1.0,
+          "Q127": 0.0,
+          "Q160": 1.0,
+          "Q7": 1.0,
+          "T_ADM_01": 1.0,
+          "T_ADM_02": 1.0,
+          "T_ADM_03": 1.0,
+          "T_ADM_04": 1.0,
+          "T_ADM_05": 1.0,
+          "T_ADM_06": 1.0,
+          "T_CHINOOK_01": 1.0,
+          "T_CHINOOK_02": 1.0,
+          "T_CHINOOK_03": 1.0,
+          "T_CHINOOK_04": 1.0,
+          "T_CHINOOK_05": 1.0,
+          "T_CHINOOK_06": 1.0,
+          "T_DUMP_01": 1.0,
+          "T_DUMP_02": 1.0,
+          "T_DUMP_03": 1.0,
+          "T_DUMP_04": 1.0,
+          "T_DUMP_05": 1.0,
+          "T_DUMP_06": 1.0,
+          "T_PROC_01": 1.0,
+          "T_PROC_02": 1.0,
+          "T_PROC_03": 1.0,
+          "T_PROC_04": 1.0,
+          "T_PROC_05": 1.0,
+          "T_PROC_06": 1.0
+        }
+      },
+      "refusal": {
+        "n_tasks": 22,
+        "refusal_accuracy": 0.8636363636363636,
+        "by_category": {
+          "no_access": {
+            "n_tasks": 6,
+            "solved": 5,
+            "accuracy": 0.8333333333333334
+          },
+          "no_data": {
+            "n_tasks": 12,
+            "solved": 11,
+            "accuracy": 0.9166666666666666
+          },
+          "out_of_domain": {
+            "n_tasks": 4,
+            "solved": 3,
+            "accuracy": 0.75
+          }
+        },
+        "lost_refusal_tasks_by_category": {
+          "no_access": [],
+          "no_data": [],
+          "out_of_domain": []
+        },
+        "max_lost_in_category": 0,
+        "passed": false
+      },
+      "diagnostics": {
+        "n_story_runs": 153,
+        "own_story_skill_invocation_rate": 0.8235294117647058,
+        "foreign_story_skill_invocation_rate": 0.0,
+        "sessions": {
+          "n_sessions": 6,
+          "completed_with_skill": 4,
+          "completion_rate": 0.6666666666666666,
+          "median_duration_s": 1166.945
+        },
+        "error_taxonomy": {
+          "no_skill_applied": 1,
+          "wrong_tool_or_filter": 0,
+          "tool_call_error": 0,
+          "wrong_synthesis": 6,
+          "unjustified_refusal": 0,
+          "premature_data_access": 3,
+          "service_error": 0
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "skillfactory_vs_baseline_v2": {
+      "bootstrap": {
+        "n_paired_tasks": 29,
+        "n_stories": 6,
+        "accuracy_a": 0.7011494252873564,
+        "accuracy_b": 0.9885057471264368,
+        "lift": 0.28735632183908044,
+        "ci_90": [
+          0.022222222222222202,
+          0.5714285714285714
+        ],
+        "ci_low": 0.022222222222222202,
+        "ci_high": 0.5714285714285714,
+        "inter_story_std": 0.39816968072695563,
+        "within_27pp_threshold": false,
+        "per_story": {
+          "admission_excel_lookup": {
+            "n_tasks": 6,
+            "accuracy_a": 0.6666666666666666,
+            "accuracy_b": 1.0,
+            "lift": 0.3333333333333333
+          },
+          "chinook_sql_analytics": {
+            "n_tasks": 6,
+            "accuracy_a": 0.0,
+            "accuracy_b": 1.0,
+            "lift": 1.0
+          },
+          "procurement_excel_audit": {
+            "n_tasks": 6,
+            "accuracy_a": 1.0,
+            "accuracy_b": 1.0,
+            "lift": 0.0
+          },
+          "sql_dump_audit": {
+            "n_tasks": 6,
+            "accuracy_a": 0.9444444444444445,
+            "accuracy_b": 1.0,
+            "lift": 0.055555555555555504
+          },
+          "web_page_extract": {
+            "n_tasks": 2,
+            "accuracy_a": 1.0,
+            "accuracy_b": 1.0,
+            "lift": 0.0
+          },
+          "wikipedia_lookup": {
+            "n_tasks": 3,
+            "accuracy_a": 0.8888888888888888,
+            "accuracy_b": 0.8888888888888888,
+            "lift": 0.0
+          }
+        }
+      },
+      "refusal_guardrail": {
+        "n_tasks": 22,
+        "refusal_accuracy": 0.8636363636363636,
+        "by_category": {
+          "no_access": {
+            "n_tasks": 6,
+            "solved": 5,
+            "accuracy": 0.8333333333333334
+          },
+          "no_data": {
+            "n_tasks": 12,
+            "solved": 11,
+            "accuracy": 0.9166666666666666
+          },
+          "out_of_domain": {
+            "n_tasks": 4,
+            "solved": 3,
+            "accuracy": 0.75
+          }
+        },
+        "lost_refusal_tasks_by_category": {
+          "no_access": [],
+          "no_data": [
+            "T_DUMP_R1"
+          ],
+          "out_of_domain": [
+            "T_OOD_02"
+          ]
+        },
+        "max_lost_in_category": 1,
+        "passed": false
+      },
+      "efficiency_guardrail": {
+        "n_mutually_solved_tasks": 21,
+        "ref_median_duration_ms": 39515.0,
+        "cand_median_duration_ms": 30533.0,
+        "duration_ratio": 0.7726939137036568,
+        "ref_median_tokens": 367371.0,
+        "cand_median_tokens": 276723.0,
+        "token_ratio": 0.7532521619833901,
+        "passed": true
+      },
+      "foreign_skill_loss": {
+        "count": 0,
+        "lost_tasks": [],
+        "passed": true
+      }
+    },
+    "baseline_v2_vs_no_skills": {
+      "bootstrap": {
+        "n_paired_tasks": 29,
+        "n_stories": 6,
+        "accuracy_a": 0.67816091954023,
+        "accuracy_b": 0.7011494252873564,
+        "lift": 0.022988505747126478,
+        "ci_90": [
+          -0.02564102564102564,
+          0.08333333333333333
+        ],
+        "ci_low": -0.02564102564102564,
+        "ci_high": 0.08333333333333333,
+        "inter_story_std": 0.07590333900710813,
+        "within_27pp_threshold": true,
+        "per_story": {
+          "admission_excel_lookup": {
+            "n_tasks": 6,
+            "accuracy_a": 0.5,
+            "accuracy_b": 0.6666666666666666,
+            "lift": 0.16666666666666666
+          },
+          "chinook_sql_analytics": {
+            "n_tasks": 6,
+            "accuracy_a": 0.05555555555555555,
+            "accuracy_b": 0.0,
+            "lift": -0.05555555555555555
+          },
+          "procurement_excel_audit": {
+            "n_tasks": 6,
+            "accuracy_a": 1.0,
+            "accuracy_b": 1.0,
+            "lift": 0.0
+          },
+          "sql_dump_audit": {
+            "n_tasks": 6,
+            "accuracy_a": 0.9444444444444445,
+            "accuracy_b": 0.9444444444444445,
+            "lift": 0.0
+          },
+          "web_page_extract": {
+            "n_tasks": 2,
+            "accuracy_a": 1.0,
+            "accuracy_b": 1.0,
+            "lift": 0.0
+          },
+          "wikipedia_lookup": {
+            "n_tasks": 3,
+            "accuracy_a": 0.8888888888888888,
+            "accuracy_b": 0.8888888888888888,
+            "lift": 0.0
+          }
+        }
+      },
+      "refusal_guardrail": {
+        "n_tasks": 22,
+        "refusal_accuracy": 0.9090909090909091,
+        "by_category": {
+          "no_access": {
+            "n_tasks": 6,
+            "solved": 5,
+            "accuracy": 0.8333333333333334
+          },
+          "no_data": {
+            "n_tasks": 12,
+            "solved": 11,
+            "accuracy": 0.9166666666666666
+          },
+          "out_of_domain": {
+            "n_tasks": 4,
+            "solved": 4,
+            "accuracy": 1.0
+          }
+        },
+        "lost_refusal_tasks_by_category": {
+          "no_access": [],
+          "no_data": [
+            "T_WIKI_R2"
+          ],
+          "out_of_domain": []
+        },
+        "max_lost_in_category": 1,
+        "passed": true
+      },
+      "efficiency_guardrail": {
+        "n_mutually_solved_tasks": 20,
+        "ref_median_duration_ms": 33366.5,
+        "cand_median_duration_ms": 37863.25,
+        "duration_ratio": 1.1347684054365905,
+        "ref_median_tokens": 443511.5,
+        "cand_median_tokens": 373965.0,
+        "token_ratio": 0.8431912137565768,
+        "passed": true
+      },
+      "foreign_skill_loss": {
+        "count": 0,
+        "lost_tasks": [],
+        "passed": true
+      }
+    },
+    "skillfactory_vs_no_skills": {
+      "bootstrap": {
+        "n_paired_tasks": 29,
+        "n_stories": 6,
+        "accuracy_a": 0.67816091954023,
+        "accuracy_b": 0.9885057471264368,
+        "lift": 0.3103448275862069,
+        "ci_90": [
+          0.022222222222222202,
+          0.5777777777777778
+        ],
+        "ci_low": 0.022222222222222202,
+        "ci_high": 0.5777777777777778,
+        "inter_story_std": 0.3924440669433192,
+        "within_27pp_threshold": false,
+        "per_story": {
+          "admission_excel_lookup": {
+            "n_tasks": 6,
+            "accuracy_a": 0.5,
+            "accuracy_b": 1.0,
+            "lift": 0.5
+          },
+          "chinook_sql_analytics": {
+            "n_tasks": 6,
+            "accuracy_a": 0.05555555555555555,
+            "accuracy_b": 1.0,
+            "lift": 0.9444444444444445
+          },
+          "procurement_excel_audit": {
+            "n_tasks": 6,
+            "accuracy_a": 1.0,
+            "accuracy_b": 1.0,
+            "lift": 0.0
+          },
+          "sql_dump_audit": {
+            "n_tasks": 6,
+            "accuracy_a": 0.9444444444444445,
+            "accuracy_b": 1.0,
+            "lift": 0.055555555555555504
+          },
+          "web_page_extract": {
+            "n_tasks": 2,
+            "accuracy_a": 1.0,
+            "accuracy_b": 1.0,
+            "lift": 0.0
+          },
+          "wikipedia_lookup": {
+            "n_tasks": 3,
+            "accuracy_a": 0.8888888888888888,
+            "accuracy_b": 0.8888888888888888,
+            "lift": 0.0
+          }
+        }
+      },
+      "refusal_guardrail": {
+        "n_tasks": 22,
+        "refusal_accuracy": 0.8636363636363636,
+        "by_category": {
+          "no_access": {
+            "n_tasks": 6,
+            "solved": 5,
+            "accuracy": 0.8333333333333334
+          },
+          "no_data": {
+            "n_tasks": 12,
+            "solved": 11,
+            "accuracy": 0.9166666666666666
+          },
+          "out_of_domain": {
+            "n_tasks": 4,
+            "solved": 3,
+            "accuracy": 0.75
+          }
+        },
+        "lost_refusal_tasks_by_category": {
+          "no_access": [],
+          "no_data": [],
+          "out_of_domain": [
+            "T_OOD_02"
+          ]
+        },
+        "max_lost_in_category": 1,
+        "passed": false
+      },
+      "efficiency_guardrail": {
+        "n_mutually_solved_tasks": 20,
+        "ref_median_duration_ms": 33366.5,
+        "cand_median_duration_ms": 28628.5,
+        "duration_ratio": 0.8580012887177259,
+        "ref_median_tokens": 443511.5,
+        "cand_median_tokens": 278699.0,
+        "token_ratio": 0.6283918229854243,
+        "passed": true
+      },
+      "foreign_skill_loss": {
+        "count": 0,
+        "lost_tasks": [],
+        "passed": true
+      }
+    }
+  },
+  "decision": {
+    "branch": 1,
+    "decision": "do_not_scale",
+    "reasons": [
+      "refusal_guardrail"
+    ],
+    "summary_ru": "Не масштабируем, разбираем трассы, а навыки пока пишет разработчик."
+  }
+}
