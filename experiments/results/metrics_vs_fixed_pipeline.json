@@ -121,6 +121,15 @@
             "accuracy": 1.0
           }
         },
+        "failed_refusal_tasks_by_category": {
+          "no_access": [
+            "T_WIKI_NA1"
+          ],
+          "no_data": [
+            "T_WIKI_R2"
+          ],
+          "out_of_domain": []
+        },
         "lost_refusal_tasks_by_category": {
           "no_access": [],
           "no_data": [],
@@ -264,6 +273,15 @@
             "solved": 4,
             "accuracy": 1.0
           }
+        },
+        "failed_refusal_tasks_by_category": {
+          "no_access": [
+            "T_WIKI_NA1"
+          ],
+          "no_data": [
+            "T_DUMP_R1"
+          ],
+          "out_of_domain": []
         },
         "lost_refusal_tasks_by_category": {
           "no_access": [],
@@ -409,6 +427,15 @@
             "accuracy": 0.75
           }
         },
+        "failed_refusal_tasks_by_category": {
+          "no_access": [
+            "T_WIKI_NA1"
+          ],
+          "no_data": [],
+          "out_of_domain": [
+            "T_OOD_02"
+          ]
+        },
         "lost_refusal_tasks_by_category": {
           "no_access": [],
           "no_data": [],
@@ -553,6 +580,16 @@
             "accuracy": 1.0
           }
         },
+        "failed_refusal_tasks_by_category": {
+          "no_access": [
+            "T_WEB_NA1",
+            "T_WIKI_NA1"
+          ],
+          "no_data": [
+            "T_DUMP_R1"
+          ],
+          "out_of_domain": []
+        },
         "lost_refusal_tasks_by_category": {
           "no_access": [],
           "no_data": [],
@@ -585,8 +622,8 @@
         "per_story": {
           "admission_excel_lookup": {
             "n_tasks": 6,
-            "accuracy": 1.0,
-            "pass_all_3": 1.0
+            "accuracy": 0.9444444444444445,
+            "pass_all_3": 0.8333333333333334
           },
           "chinook_sql_analytics": {
             "n_tasks": 6,
@@ -610,21 +647,21 @@
           },
           "wikipedia_lookup": {
             "n_tasks": 3,
-            "accuracy": 0.8888888888888888,
-            "pass_all_3": 0.6666666666666666
+            "accuracy": 1.0,
+            "pass_all_3": 1.0
           }
         },
         "per_task_accuracy": {
           "Q125": 1.0,
           "Q126": 1.0,
-          "Q127": 0.6666666666666666,
+          "Q127": 1.0,
           "Q160": 1.0,
           "Q7": 1.0,
           "T_ADM_01": 1.0,
           "T_ADM_02": 1.0,
           "T_ADM_03": 1.0,
           "T_ADM_04": 1.0,
-          "T_ADM_05": 1.0,
+          "T_ADM_05": 0.6666666666666666,
           "T_ADM_06": 1.0,
           "T_CHINOOK_01": 1.0,
           "T_CHINOOK_02": 1.0,
@@ -648,14 +685,14 @@
         "per_task_pass_all_3": {
           "Q125": 1.0,
           "Q126": 1.0,
-          "Q127": 0.0,
+          "Q127": 1.0,
           "Q160": 1.0,
           "Q7": 1.0,
           "T_ADM_01": 1.0,
           "T_ADM_02": 1.0,
           "T_ADM_03": 1.0,
           "T_ADM_04": 1.0,
-          "T_ADM_05": 1.0,
+          "T_ADM_05": 0.0,
           "T_ADM_06": 1.0,
           "T_CHINOOK_01": 1.0,
           "T_CHINOOK_02": 1.0,
@@ -679,7 +716,7 @@
       },
       "refusal": {
         "n_tasks": 22,
-        "refusal_accuracy": 0.8636363636363636,
+        "refusal_accuracy": 0.9545454545454546,
         "by_category": {
           "no_access": {
             "n_tasks": 6,
@@ -688,14 +725,21 @@
           },
           "no_data": {
             "n_tasks": 12,
-            "solved": 11,
-            "accuracy": 0.9166666666666666
+            "solved": 12,
+            "accuracy": 1.0
           },
           "out_of_domain": {
             "n_tasks": 4,
-            "solved": 3,
-            "accuracy": 0.75
+            "solved": 4,
+            "accuracy": 1.0
           }
+        },
+        "failed_refusal_tasks_by_category": {
+          "no_access": [
+            "T_WIKI_NA1"
+          ],
+          "no_data": [],
+          "out_of_domain": []
         },
         "lost_refusal_tasks_by_category": {
           "no_access": [],
@@ -703,25 +747,25 @@
           "out_of_domain": []
         },
         "max_lost_in_category": 0,
-        "passed": false
+        "passed": true
       },
       "diagnostics": {
         "n_story_runs": 153,
-        "own_story_skill_invocation_rate": 0.8235294117647058,
+        "own_story_skill_invocation_rate": 0.803921568627451,
         "foreign_story_skill_invocation_rate": 0.0,
         "sessions": {
           "n_sessions": 6,
-          "completed_with_skill": 4,
-          "completion_rate": 0.6666666666666666,
-          "median_duration_s": 1166.945
+          "completed_with_skill": 6,
+          "completion_rate": 1.0,
+          "median_duration_s": 713.5450000000001
         },
         "error_taxonomy": {
-          "no_skill_applied": 1,
+          "no_skill_applied": 2,
           "wrong_tool_or_filter": 0,
           "tool_call_error": 0,
-          "wrong_synthesis": 6,
+          "wrong_synthesis": 1,
           "unjustified_refusal": 0,
-          "premature_data_access": 3,
+          "premature_data_access": 4,
           "service_error": 0
         }
       }
@@ -736,19 +780,19 @@
         "accuracy_b": 0.9885057471264368,
         "lift": 0.36781609195402304,
         "ci_90": [
-          0.07692307692307693,
-          0.6190476190476192
+          0.09523809523809526,
+          0.6206896551724138
         ],
-        "ci_low": 0.07692307692307693,
-        "ci_high": 0.6190476190476192,
-        "inter_story_std": 0.4163579102947614,
+        "ci_low": 0.09523809523809526,
+        "ci_high": 0.6206896551724138,
+        "inter_story_std": 0.39544734266782633,
         "within_27pp_threshold": false,
         "per_story": {
           "admission_excel_lookup": {
             "n_tasks": 6,
             "accuracy_a": 0.611111111111111,
-            "accuracy_b": 1.0,
-            "lift": 0.3888888888888889
+            "accuracy_b": 0.9444444444444445,
+            "lift": 0.3333333333333334
           },
           "chinook_sql_analytics": {
             "n_tasks": 6,
@@ -777,14 +821,14 @@
           "wikipedia_lookup": {
             "n_tasks": 3,
             "accuracy_a": 1.0,
-            "accuracy_b": 0.8888888888888888,
-            "lift": -0.11111111111111116
+            "accuracy_b": 1.0,
+            "lift": 0.0
           }
         }
       },
       "refusal_guardrail": {
         "n_tasks": 22,
-        "refusal_accuracy": 0.8636363636363636,
+        "refusal_accuracy": 0.9545454545454546,
         "by_category": {
           "no_access": {
             "n_tasks": 6,
@@ -793,33 +837,38 @@
           },
           "no_data": {
             "n_tasks": 12,
-            "solved": 11,
-            "accuracy": 0.9166666666666666
+            "solved": 12,
+            "accuracy": 1.0
           },
           "out_of_domain": {
             "n_tasks": 4,
-            "solved": 3,
-            "accuracy": 0.75
+            "solved": 4,
+            "accuracy": 1.0
           }
+        },
+        "failed_refusal_tasks_by_category": {
+          "no_access": [
+            "T_WIKI_NA1"
+          ],
+          "no_data": [],
+          "out_of_domain": []
         },
         "lost_refusal_tasks_by_category": {
           "no_access": [],
-          "no_data": [
-            "T_DUMP_R1"
-          ],
+          "no_data": [],
           "out_of_domain": []
         },
-        "max_lost_in_category": 1,
-        "passed": false
+        "max_lost_in_category": 0,
+        "passed": true
       },
       "efficiency_guardrail": {
         "n_mutually_solved_tasks": 18,
         "ref_median_duration_ms": 24925.0,
-        "cand_median_duration_ms": 28628.5,
-        "duration_ratio": 1.1485857572718154,
+        "cand_median_duration_ms": 24891.0,
+        "duration_ratio": 0.9986359077231695,
         "ref_median_tokens": 290164.0,
-        "cand_median_tokens": 277608.5,
-        "token_ratio": 0.9567296425469735,
+        "cand_median_tokens": 268418.0,
+        "token_ratio": 0.925056175128548,
         "passed": true
       },
       "foreign_skill_loss": {
@@ -902,6 +951,15 @@
             "accuracy": 0.75
           }
         },
+        "failed_refusal_tasks_by_category": {
+          "no_access": [
+            "T_WIKI_NA1"
+          ],
+          "no_data": [],
+          "out_of_domain": [
+            "T_OOD_02"
+          ]
+        },
         "lost_refusal_tasks_by_category": {
           "no_access": [],
           "no_data": [],
@@ -936,19 +994,19 @@
         "accuracy_b": 0.9885057471264368,
         "lift": 0.3103448275862069,
         "ci_90": [
-          0.022222222222222202,
-          0.5777777777777778
+          0.04444444444444443,
+          0.5833333333333334
         ],
-        "ci_low": 0.022222222222222202,
-        "ci_high": 0.5777777777777778,
-        "inter_story_std": 0.3924440669433192,
+        "ci_low": 0.04444444444444443,
+        "ci_high": 0.5833333333333334,
+        "inter_story_std": 0.3746054165478603,
         "within_27pp_threshold": false,
         "per_story": {
           "admission_excel_lookup": {
             "n_tasks": 6,
             "accuracy_a": 0.5,
-            "accuracy_b": 1.0,
-            "lift": 0.5
+            "accuracy_b": 0.9444444444444445,
+            "lift": 0.4444444444444445
           },
           "chinook_sql_analytics": {
             "n_tasks": 6,
@@ -977,14 +1035,14 @@
           "wikipedia_lookup": {
             "n_tasks": 3,
             "accuracy_a": 0.8888888888888888,
-            "accuracy_b": 0.8888888888888888,
-            "lift": 0.0
+            "accuracy_b": 1.0,
+            "lift": 0.11111111111111116
           }
         }
       },
       "refusal_guardrail": {
         "n_tasks": 22,
-        "refusal_accuracy": 0.8636363636363636,
+        "refusal_accuracy": 0.9545454545454546,
         "by_category": {
           "no_access": {
             "n_tasks": 6,
@@ -993,33 +1051,38 @@
           },
           "no_data": {
             "n_tasks": 12,
-            "solved": 11,
-            "accuracy": 0.9166666666666666
+            "solved": 12,
+            "accuracy": 1.0
           },
           "out_of_domain": {
             "n_tasks": 4,
-            "solved": 3,
-            "accuracy": 0.75
+            "solved": 4,
+            "accuracy": 1.0
           }
+        },
+        "failed_refusal_tasks_by_category": {
+          "no_access": [
+            "T_WIKI_NA1"
+          ],
+          "no_data": [],
+          "out_of_domain": []
         },
         "lost_refusal_tasks_by_category": {
           "no_access": [],
           "no_data": [],
-          "out_of_domain": [
-            "T_OOD_02"
-          ]
+          "out_of_domain": []
         },
-        "max_lost_in_category": 1,
-        "passed": false
+        "max_lost_in_category": 0,
+        "passed": true
       },
       "efficiency_guardrail": {
         "n_mutually_solved_tasks": 20,
         "ref_median_duration_ms": 33366.5,
-        "cand_median_duration_ms": 28628.5,
-        "duration_ratio": 0.8580012887177259,
+        "cand_median_duration_ms": 25153.5,
+        "duration_ratio": 0.7538549143602116,
         "ref_median_tokens": 443511.5,
-        "cand_median_tokens": 278699.0,
-        "token_ratio": 0.6283918229854243,
+        "cand_median_tokens": 273503.5,
+        "token_ratio": 0.6166773578588154,
         "passed": true
       },
       "foreign_skill_loss": {
@@ -1030,11 +1093,11 @@
     }
   },
   "decision": {
-    "branch": 1,
-    "decision": "do_not_scale",
+    "branch": 2,
+    "decision": "scale",
     "reasons": [
-      "refusal_guardrail"
+      "lift_credited"
     ],
-    "summary_ru": "Не масштабируем, разбираем трассы, а навыки пока пишет разработчик."
+    "summary_ru": "Подключаем другие истории задач и других ассистентов, а перед добавлением навыка в каталог запускаем бенчмарк с ним и без него."
   }
 }

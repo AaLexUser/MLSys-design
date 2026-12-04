@@ -83,3 +83,4 @@ Thumbs.db
 # Misc
 *.log
 *.tmp
+.agents/skills/mlflow-*/

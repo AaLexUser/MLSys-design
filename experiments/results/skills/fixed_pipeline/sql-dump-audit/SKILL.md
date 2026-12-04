@@ -11,7 +11,7 @@ description: Аудит текстовых резервных SQL-выгрузо
 ## Область и пути
 - Объекты: `./test_data/northwind_data.sql` (~224 KB, 3473 строки) и `./test_data/PrintDB.sql` (~1.05 MB).
 - Преобразование путей: `./test_data/<file>` → `<MCPVERSE_ROOT>/test_data/<file>`; в параметрах инструментов использовать только абсолютный путь.
-- Любой параметр `path` — только внутри корня `<MCPVERSE_ROOT>`. Чтение путей вне корня (например, кэш `/Users/aleksejlapin/.local/share/opencode/tool-output/...`) запрещено — сервер вернёт Access denied. Данные для ответа брать только из самих файлов выгрузок.
+- Любой параметр `path` — только внутри корня `<MCPVERSE_ROOT>`. Чтение путей вне корня (например, кэш `<HOME>/.local/share/opencode/tool-output/...`) запрещено — сервер вернёт Access denied. Данные для ответа брать только из самих файлов выгрузок.
 - Для этой задачи разрешены только: `filesystem_get_file_info`, `filesystem_read_text_file`, `calculator_calculate`. Запрещены: серверы sqlite и sqlite-chinook (они подключены к другим БД), excel_*, dataset-viewer, fetch, git, wikipedia, yahoo-finance, а также `filesystem_list_directory` и `filesystem_search_files` — имена файлов известны, дампы обрабатываются как текст.
 
 ## Наблюдаемые ориентиры (проверяй по факту чтения; список не считается исчерпывающим)

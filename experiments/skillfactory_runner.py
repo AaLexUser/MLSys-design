@@ -123,7 +123,12 @@ def check_workdir_basket_leakage(
         "n_flagged": len(fl),
         "n_entity_overlaps": len(ent),
     }
-    return {**res, "clean": not fl, "flagged": fl[:10], "entity_overlaps": ent[:10]}
+    return {
+        **res,
+        "clean": not fl and not ent,
+        "flagged": fl[:10],
+        "entity_overlaps": ent[:10],
+    }
 
 
 class MethodologistSimulator:
@@ -229,6 +234,8 @@ def run_rpc_session_loop(
     dialog: list[dict[str, Any]] = []
     tcalls: list[str] = []
     exec_runs, save_called, turn, waiting, timed_out = 0, False, 1, True, False
+    last_stop_reason, retrying = "", False
+    pending_end_at: float | None = None
 
     def _send(payload: dict[str, Any]) -> None:
         stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
@@ -243,10 +250,19 @@ def run_rpc_session_loop(
         if saved and saved.exists():
             if baseline_info and parse_skill_name_from_md(saved) == baseline_info["skill_name"]:
                 same = saved.read_text(encoding="utf-8").strip() == baseline_info["content"].strip()
-                return "REUSE" if (same or _REUSE_RE.search(joined)) else "EXTEND"
+                return "REUSE" if same else "EXTEND"
             return "CREATE"
-        if baseline_info and (save_called or exec_runs > 0) and _REUSE_RE.search(joined):
+        dd = workdir / "drafts"
+        has_draft = dd.is_dir() and any(dd.rglob("SKILL.md"))
+        if (
+            baseline_info
+            and not has_draft
+            and (save_called or exec_runs > 0)
+            and _REUSE_RE.search(joined)
+        ):
             return "REUSE"
+        if not visible and exec_runs == 0 and not timed_out and not save_called:
+            return "harness_error"
         return "BLOCKED" if _BLOCKED_RE.search(joined) else "not_ready"
 
     def _handle_ui(ev: dict[str, Any]) -> None:
@@ -276,6 +292,20 @@ def run_rpc_session_loop(
             return
         _send({"type": "extension_ui_response", "id": rid, "value": val})
 
+    def _settle_turn() -> bool:
+        nonlocal turn, waiting, pending_end_at
+        pending_end_at = None
+        waiting = False
+        saved = _find_saved()
+        if saved or _outcome(saved) in ("REUSE", "BLOCKED") or turn >= max_turns:
+            return True
+        turn += 1
+        rep = simulator.next_reply(visible, turn)
+        dialog.append({"role": "user", "turn": turn, "content": rep})
+        waiting = True
+        _send({"id": f"turn-{turn}", "type": "prompt", "message": rep})
+        return False
+
     init = simulator.initial_prompt()
     dialog.append({"role": "user", "turn": turn, "content": init})
     _send({"id": f"turn-{turn}", "type": "prompt", "message": init})
@@ -283,11 +313,19 @@ def run_rpc_session_loop(
         fh = events_log_path.open("w", encoding="utf-8") if events_log_path else None
         log_fh = stack.enter_context(fh) if fh else None
         while True:
-            if (rem := dl - time.monotonic()) <= 0:
+            now = time.monotonic()
+            if (rem := dl - now) <= 0:
                 timed_out = True
                 break
+            if pending_end_at is not None and now >= pending_end_at:
+                if _settle_turn():
+                    break
+                continue
+            wait_s = min(1.0, rem)
+            if pending_end_at is not None:
+                wait_s = min(wait_s, max(0.05, pending_end_at - now))
             try:
-                raw_ln = event_q.get(timeout=min(1.0, rem))
+                raw_ln = event_q.get(timeout=wait_s)
             except queue.Empty:
                 continue
             if raw_ln is None:
@@ -310,6 +348,7 @@ def run_rpc_session_loop(
                 msg = ev.get("message")
                 if not isinstance(msg, dict) or msg.get("role") != "assistant":
                     continue
+                last_stop_reason = str(msg.get("stopReason") or "")
                 for pt in msg.get("content") if isinstance(msg.get("content"), list) else []:
                     if not isinstance(pt, dict) or pt.get("type") != "toolCall":
                         continue
@@ -328,18 +367,25 @@ def run_rpc_session_loop(
                     ):
                         visible.append(txt)
                         dialog.append({"role": "assistant", "content": txt})
+            elif et == "auto_retry_start":
+                retrying, waiting, pending_end_at = True, True, None
+            elif et == "auto_retry_end":
+                retrying = False
+                if ev.get("success") is True:
+                    last_stop_reason = ""
             elif et == "agent_start":
-                waiting = True
+                waiting, pending_end_at = True, None
+            elif et == "response" and ev.get("command") == "prompt" and ev.get("success") is False:
+                if "already processing" in str(ev.get("error") or "").lower():
+                    turn = max(1, turn - 1)
+                    waiting = True
             elif et in ("agent_end", "agent_settled") and waiting:
-                waiting = False
-                saved = _find_saved()
-                if saved or _outcome(saved) in ("REUSE", "BLOCKED") or turn >= max_turns:
+                if retrying or last_stop_reason == "error":
+                    # Transient provider errors emit agent_end right before auto_retry_start;
+                    # defer settling briefly so pi's automatic retry does not burn a turn.
+                    pending_end_at = time.monotonic() + 2.5
+                elif _settle_turn():
                     break
-                turn += 1
-                rep = simulator.next_reply(visible, turn)
-                dialog.append({"role": "user", "turn": turn, "content": rep})
-                waiting = True
-                _send({"id": f"turn-{turn}", "type": "prompt", "message": rep})
 
     saved = _find_saved()
     dur = round(time.monotonic() - t0, 2)

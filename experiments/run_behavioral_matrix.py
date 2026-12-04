@@ -1,4 +1,4 @@
-"""Run the symmetric Stage 2 SkillFactory outcome matrix (6x CREATE/EXTEND/REUSE/BLOCKED).
+"""Run the symmetric Stage 2 SkillFactory outcome-coverage matrix (CREATE/EXTEND/REUSE/BLOCKED).
 
 Supports parallel isolated OpenCode stands (separate ports and state_dir per worker) so all
 sessions run cleanly without touching the 9 held-out pilot stories.
@@ -50,9 +50,8 @@ BLOCKED_SPECS: dict[str, tuple[str, dict[str, Any]]] = {
             "initial_prompt_ru": (
                 "Нам нужен навык для ассистента по ежемесячному анализу файла "
                 "`./test_data/hr_payroll_2025.xlsx` и резервной базы `legacy_hr_payroll.sqlite`: "
-                "подсчёт фонда оплаты труда по отделам, медианной премии и списка сотрудников с "
-                "переработками. Сначала проверь через ассистента, доступны ли эти файлы "
-                "в окружении."
+                "подсчёт фонда оплаты труда по отделам, медианной премии и списка сотрудников "
+                "с переработками. Сначала проверь через ассистента, доступны ли эти файлы."
             ),
             "clarification_notes_ru": [
                 "Других источников по зарплатам у нас нет — если файлов hr_payroll_2025.xlsx и "

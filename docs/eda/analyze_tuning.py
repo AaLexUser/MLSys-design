@@ -114,9 +114,9 @@ def plot_tuning_composition(tasks: list[dict[str, Any]]) -> None:
         )
         left += vals
     for yi, total in zip(y, left, strict=True):
-        ax.text(float(total) + 0.16, float(yi), f"{int(total)}", va="center", fontsize=9, color=INK)
+        ax.text(total + 0.16, yi, f"{int(total)}", va="center", fontsize=9, color=INK)
     ax.set_yticks(y, [TUNING_STORY_RU[s] for s in order], fontsize=9, color=INK)
-    ax.set_xlim(0, max(12.0, float(np.max(left)) + 1.5))
+    ax.set_xlim(0, max(12.0, float(left.max()) + 1.5))
     ax.set_xlabel("Задач в истории настройки", color=INK2, fontsize=9)
     ax.grid(axis="x", color="#ecebe7", linewidth=0.7)
     ax.legend(
@@ -150,9 +150,8 @@ def plot_tuning_vs_pilot(
     )
     ax.barh(y - 0.18, pilot_vals, height=0.34, color=ORANGE, label="Пилот (9 историй, 88 задач)")
     for yi, tv, pv in zip(y, tuning_vals, pilot_vals, strict=True):
-        yf = float(yi)
-        ax.text(tv + 1.2, yf + 0.18, f"{tv:.0f}%", va="center", fontsize=8.5, color=INK)
-        ax.text(pv + 1.2, yf - 0.18, f"{pv:.0f}%", va="center", fontsize=8.5, color=INK)
+        ax.text(tv + 1.2, yi + 0.18, f"{tv:.0f}%", va="center", fontsize=8.5, color=INK)
+        ax.text(pv + 1.2, yi - 0.18, f"{pv:.0f}%", va="center", fontsize=8.5, color=INK)
     ax.set_yticks(y, labels, fontsize=9, color=INK)
     ax.set_xlim(0, 114)
     ax.set_xlabel("Доля, %", color=INK2, fontsize=9)

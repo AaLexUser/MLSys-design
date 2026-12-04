@@ -131,7 +131,7 @@ class TestJudge(unittest.TestCase):
         self.assertEqual(len(evaluate.ERROR_TAXONOMY), 7)
 
     def test_validate_judge_and_diverse_refusal_hard_negatives(self) -> None:
-        qids = {"T_CHINOOK_01", "Q225", "Q160", "T_WIKI_R1", "T_DUMP_01"}
+        qids = {"T_CHINOOK_01", "Q7", "Q160", "T_WIKI_R1", "T_DUMP_01"}
         tasks = run_stage2.load_tasks(TASKS_PATH)
         samples = [
             {"task": t, "answer": t["reference_answer"]} for t in tasks if t["question_id"] in qids
@@ -261,6 +261,65 @@ class TestSkillFactoryRunner(unittest.TestCase):
             self.assertEqual((len(sent), sent[0]["type"], sent[1]["id"]), (2, "prompt", "ui-1"))
             self.assertEqual(json.loads(sent[1]["value"]), {"answers": {"q1": "Да, подтверждаю"}})
 
+    def test_rpc_loop_ignores_transient_auto_retry_agent_end(self) -> None:
+        spec = baseline.load_methodologist_prompts(PROMPTS_PATH)[0]
+        sim = skillfactory_runner.MethodologistSimulator(
+            spec, llm_caller=lambda *_a, **_k: _llm("Подтверждаю.")
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            wd = Path(tmp) / "retry"
+            md = "---\nname: wikipedia-lookup\ndescription: New\n---\n# New\n"
+            stand.write_text(wd / "output" / "wikipedia-lookup" / "SKILL.md", md)
+            evs = [
+                {"type": "agent_start"},
+                {"type": "message_end", "message": {"role": "assistant", "stopReason": "error"}},
+                {"type": "agent_end"},
+                {"type": "auto_retry_start"},
+                {"type": "agent_start"},
+                {"type": "message_end", "message": {"role": "assistant", "stopReason": "error"}},
+                {"type": "agent_end"},
+                {"type": "auto_retry_start"},
+                {"type": "agent_start"},
+                {"type": "auto_retry_end", "success": True},
+                {
+                    "type": "message_end",
+                    "message": {
+                        "role": "assistant",
+                        "stopReason": "stop",
+                        "content": [
+                            {
+                                "type": "toolCall",
+                                "name": "save_skill",
+                                "arguments": {"paths": ["drafts/wikipedia-lookup"]},
+                            }
+                        ],
+                    },
+                },
+                {"type": "agent_end"},
+            ]
+            sin, sout = io.StringIO(), io.StringIO("\n".join(json.dumps(e) for e in evs) + "\n")
+            res = skillfactory_runner.run_rpc_session_loop(
+                stdin=sin, stdout=sout, workdir=wd, simulator=sim, max_turns=2, timeout_s=30
+            )
+            self.assertEqual(
+                (res["outcome"], res["turns"], res["save_skill_called"]), ("CREATE", 1, True)
+            )
+            sent = [json.loads(ln) for ln in sin.getvalue().splitlines() if ln]
+            self.assertEqual(len(sent), 1)
+
+    def test_rpc_loop_marks_empty_stream_as_harness_error(self) -> None:
+        spec = baseline.load_methodologist_prompts(PROMPTS_PATH)[0]
+        sim = skillfactory_runner.MethodologistSimulator(
+            spec, llm_caller=lambda *_a, **_k: _llm("Подтверждаю.")
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            wd = Path(tmp) / "crash"
+            wd.mkdir()
+            res = skillfactory_runner.run_rpc_session_loop(
+                stdin=io.StringIO(), stdout=io.StringIO(""), workdir=wd, simulator=sim, timeout_s=30
+            )
+            self.assertEqual(res["outcome"], "harness_error")
+
     def test_rpc_loop_detects_blocked_and_reuse_without_save_skill(self) -> None:
         spec = baseline.load_methodologist_prompts(PROMPTS_PATH)[0]
         sim = skillfactory_runner.MethodologistSimulator(
@@ -362,12 +421,12 @@ class TestRunStage2(unittest.TestCase):
             ) -> dict[str, Any]:
                 seen.append(list(allowed_skills or []))
                 calls[prompt] = calls.get(prompt, 0) + 1
-                if "США" in prompt and calls[prompt] == 1:
+                if "выручка музыкального магазина по США" in prompt and calls[prompt] == 1:
                     return _run(st="timeout", err="timeout", tok=10)
                 amap = (
                     ("Сколько музыкальных записей", "3289"),
                     ("средняя длительность", "4.45"),
-                    ("США", "455.40"),
+                    ("выручка музыкального магазина по США", "455.40"),
                     ("Канаде", "297.99"),
                     ("пятое место", "Os Paralamas Do Sucesso"),
                     ("Andrew Adams", "7"),
@@ -381,15 +440,15 @@ class TestRunStage2(unittest.TestCase):
             kw: dict[str, Any] = {"run_dir": rd, "stories": ["chinook_sql_analytics"], "repeats": 2}
             kw.update(task_runner=_runner, llm_caller=_mj, skills_preparer=_prep)
             m1 = run_stage2.execute_arm(arm="baseline", skills_dir=sdir, workers=1, **kw)
-            self.assertEqual((m1["n_rows"], m1["executed"], m1["skipped"]), (16, 16, 0))
+            self.assertEqual((m1["n_rows"], m1["executed"], m1["skipped"]), (20, 20, 0))
             self.assertTrue(all(len(a) == 6 for a in seen))
             m2 = run_stage2.execute_arm(arm="baseline", skills_dir=sdir, workers=1, **kw)
-            self.assertEqual((m2["n_rows"], m2["skipped"], m2["executed"]), (16, 15, 1))
+            self.assertEqual((m2["n_rows"], m2["skipped"], m2["executed"]), (20, 19, 1))
             rows = stand.read_jsonl(rd / "baseline" / "runs.jsonl")
             got_r = (len(rows), rows[0]["loaded_skills"], rows[0]["raw_loaded_skills"])
-            self.assertEqual(got_r, (16, ["chinook_sql_analytics"], SK_CH))
+            self.assertEqual(got_r, (20, ["chinook_sql_analytics"], SK_CH))
             resc = run_stage2.rescore_run_dir(run_dir=rd, arm="baseline", llm_caller=_mj)
-            self.assertEqual(resc, {"baseline": 16})
+            self.assertEqual(resc, {"baseline": 20})
 
             run_stage2.execute_arm(arm="no_skills", skills_dir=None, workers=2, **kw)
             run_stage2.execute_arm(arm="skillfactory", skills_dir=sdir, workers=2, **kw)
@@ -654,13 +713,15 @@ class TestFixedPipelineAndCrossFamilyJudge(unittest.TestCase):
                     "01-no-skills",
                     "02-single-call-baseline",
                     "03-fixed-pipeline",
-                    "04-skillfactory-agent",
+                    "04-baseline-with-business-notes",
+                    "05-skillfactory-agent",
                     "compare-skillfactory-vs-single-call-baseline",
                     "compare-skillfactory-vs-fixed-pipeline",
+                    "compare-skillfactory-vs-baseline-with-business-notes",
                 },
             )
             runs = mlflow.search_runs(experiment_ids=[exp_id])
-            self.assertEqual(len(runs), 7)
+            self.assertEqual(len(runs), 9)
             for rname in runs["tags.mlflow.runName"]:
                 self.assertNotIn("baseline_v2", str(rname))
 

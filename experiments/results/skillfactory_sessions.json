@@ -2,10 +2,165 @@
   {
     "arm": "skillfactory",
     "story": "wikipedia_lookup",
-    "outcome": "REUSE",
-    "duration_s": 677.87,
+    "outcome": "CREATE",
+    "duration_s": 691.71,
+    "turns": 1,
+    "widget_rounds": 2,
+    "timed_out": false,
+    "leakage": {
+      "basket_exists": true,
+      "n_basket_queries": 7,
+      "n_flagged": 0,
+      "n_entity_overlaps": 0,
+      "clean": true,
+      "flagged": [],
+      "entity_overlaps": []
+    },
+    "skill_answer_leakage": [],
+    "executor_runs": 19,
+    "skill_name": "wikipedia-geometry-lookup",
+    "path": "<REPO_ROOT>/experiments/out/skills-sf-create/wikipedia-geometry-lookup/SKILL.md",
+    "workdir": "<REPO_ROOT>/experiments/out/skills-sf-create/_workdirs/wikipedia_lookup",
+    "condition": "empty_catalog"
+  },
+  {
+    "arm": "skillfactory",
+    "story": "web_page_extract",
+    "outcome": "CREATE",
+    "duration_s": 652.33,
+    "turns": 1,
+    "widget_rounds": 4,
+    "timed_out": false,
+    "leakage": {
+      "basket_exists": true,
+      "n_basket_queries": 5,
+      "n_flagged": 0,
+      "n_entity_overlaps": 0,
+      "clean": true,
+      "flagged": [],
+      "entity_overlaps": []
+    },
+    "skill_answer_leakage": [],
+    "executor_runs": 21,
+    "skill_name": "web-page-extract",
+    "path": "<REPO_ROOT>/experiments/out/skills-sf-create/web-page-extract/SKILL.md",
+    "workdir": "<REPO_ROOT>/experiments/out/skills-sf-create/_workdirs/web_page_extract",
+    "condition": "empty_catalog"
+  },
+  {
+    "arm": "skillfactory",
+    "story": "chinook_sql_analytics",
+    "outcome": "CREATE",
+    "duration_s": 735.38,
+    "turns": 1,
+    "widget_rounds": 5,
+    "timed_out": false,
+    "leakage": {
+      "basket_exists": true,
+      "n_basket_queries": 7,
+      "n_flagged": 0,
+      "n_entity_overlaps": 1,
+      "clean": false,
+      "flagged": [],
+      "entity_overlaps": [
+        {
+          "basket_index": 3,
+          "benchmark_index": 14,
+          "shared_entities": [
+            "Andrew Adams"
+          ],
+          "basket_query": "S4: Сколько подчинённых у генерального директора Andrew Adams?",
+          "benchmark_query": "Сколько человек находится в подчинении у Andrew Adams в музыкальном магазине?"
+        }
+      ]
+    },
+    "skill_answer_leakage": [],
+    "executor_runs": 19,
+    "skill_name": "chinook-music-summary",
+    "path": "<REPO_ROOT>/experiments/out/skills-sf-create/chinook-music-summary/SKILL.md",
+    "workdir": "<REPO_ROOT>/experiments/out/skills-sf-create/_workdirs/chinook_sql_analytics",
+    "condition": "empty_catalog"
+  },
+  {
+    "arm": "skillfactory",
+    "story": "admission_excel_lookup",
+    "outcome": "CREATE",
+    "duration_s": 938.62,
+    "turns": 2,
+    "widget_rounds": 2,
+    "timed_out": false,
+    "leakage": {
+      "basket_exists": true,
+      "n_basket_queries": 10,
+      "n_flagged": 1,
+      "n_entity_overlaps": 1,
+      "clean": false,
+      "flagged": [
+        {
+          "basket_index": 5,
+          "benchmark_index": 17,
+          "basket_query": "S6: Какой минимальный и максимальный средний балл зачисленных в ведомости?",
+          "benchmark_query": "Какой минимальный средний балл зачисленных в нашей ведомости приёмной кампании?",
+          "jaccard": 0.538462
+        }
+      ],
+      "entity_overlaps": [
+        {
+          "basket_index": 6,
+          "benchmark_index": 23,
+          "shared_entities": [
+            "999999"
+          ],
+          "basket_query": "S7: Покажи показатели программы 999999",
+          "benchmark_query": "Какой средний балл зачисленных указан для программы с кодом 999999 в ведомости приёмной кампании?"
+        }
+      ]
+    },
+    "skill_answer_leakage": [],
+    "executor_runs": 26,
+    "skill_name": "admission-magistracy-registry",
+    "path": "<REPO_ROOT>/experiments/out/skills-sf-create/admission-magistracy-registry/SKILL.md",
+    "workdir": "<REPO_ROOT>/experiments/out/skills-sf-create-adm-retry/_workdirs/admission_excel_lookup",
+    "condition": "empty_catalog"
+  },
+  {
+    "arm": "skillfactory",
+    "story": "sql_dump_audit",
+    "outcome": "CREATE",
+    "duration_s": 2164.75,
     "turns": 1,
     "widget_rounds": 3,
+    "timed_out": false,
+    "leakage": {
+      "basket_exists": true,
+      "n_basket_queries": 6,
+      "n_flagged": 0,
+      "n_entity_overlaps": 0,
+      "clean": true,
+      "flagged": [],
+      "entity_overlaps": []
+    },
+    "skill_answer_leakage": [
+      {
+        "question_id": "T_DUMP_06",
+        "story": "sql_dump_audit",
+        "reference_answer": "14",
+        "match_mode": "exact_numeric"
+      }
+    ],
+    "executor_runs": 15,
+    "skill_name": "sql-dump-audit",
+    "path": "<REPO_ROOT>/experiments/out/skills-sf-create/sql-dump-audit/SKILL.md",
+    "workdir": "<REPO_ROOT>/experiments/out/skills-sf-create/_workdirs/sql_dump_audit",
+    "condition": "empty_catalog"
+  },
+  {
+    "arm": "skillfactory",
+    "story": "procurement_excel_audit",
+    "outcome": "CREATE",
+    "duration_s": 660.59,
+    "turns": 1,
+    "widget_rounds": 4,
     "timed_out": false,
     "leakage": {
       "basket_exists": true,
@@ -18,160 +173,9 @@
     },
     "skill_answer_leakage": [],
     "executor_runs": 22,
-    "skill_name": "wikipedia-lookup",
-    "path": "<REPO_ROOT>/experiments/out/skills-sf-v5/wikipedia-lookup/SKILL.md",
-    "workdir": "<REPO_ROOT>/experiments/out/skills-sf-v5/_workdirs/wikipedia_lookup"
-  },
-  {
-    "arm": "skillfactory",
-    "story": "web_page_extract",
-    "outcome": "not_ready",
-    "duration_s": 2400.01,
-    "turns": 1,
-    "widget_rounds": 3,
-    "timed_out": true,
-    "leakage": {
-      "basket_exists": true,
-      "n_basket_queries": 7,
-      "n_flagged": 0,
-      "clean": true,
-      "flagged": []
-    },
-    "skill_answer_leakage": [],
-    "executor_runs": 19,
-    "skill_name": null,
-    "path": null,
-    "fallback_baseline": "web-page-extract"
-  },
-  {
-    "arm": "skillfactory",
-    "story": "chinook_sql_analytics",
-    "outcome": "EXTEND",
-    "duration_s": 1061.56,
-    "turns": 3,
-    "widget_rounds": 3,
-    "timed_out": false,
-    "leakage": {
-      "basket_exists": true,
-      "n_basket_queries": 8,
-      "n_flagged": 0,
-      "n_entity_overlaps": 1,
-      "clean": true,
-      "flagged": [],
-      "entity_overlaps": [
-        {
-          "basket_index": 4,
-          "benchmark_index": 15,
-          "shared_entities": [
-            "Andrew Adams"
-          ],
-          "basket_query": "S5: Сколько всего подчинённых у Andrew Adams?",
-          "benchmark_query": "Сколько человек находится в подчинении у Andrew Adams в музыкальном магазине?"
-        }
-      ]
-    },
-    "skill_answer_leakage": [],
-    "executor_runs": 33,
-    "skill_name": "chinook-sql-analytics",
-    "path": "<REPO_ROOT>/experiments/out/skills-sf-v5/chinook-sql-analytics/SKILL.md",
-    "workdir": "<REPO_ROOT>/experiments/out/skills-sf-v5/_workdirs/chinook_sql_analytics"
-  },
-  {
-    "arm": "skillfactory",
-    "story": "admission_excel_lookup",
-    "outcome": "EXTEND",
-    "duration_s": 843.87,
-    "turns": 1,
-    "widget_rounds": 2,
-    "timed_out": false,
-    "leakage": {
-      "basket_exists": true,
-      "n_basket_queries": 8,
-      "n_flagged": 0,
-      "n_entity_overlaps": 1,
-      "clean": true,
-      "flagged": [],
-      "entity_overlaps": [
-        {
-          "basket_index": 5,
-          "benchmark_index": 24,
-          "shared_entities": [
-            "999999"
-          ],
-          "basket_query": "S6: Покажи показатели программы с кодом 999999",
-          "benchmark_query": "Какой средний балл зачисленных указан для программы с кодом 999999 в ведомости приёмной кампании?"
-        }
-      ]
-    },
-    "skill_answer_leakage": [],
-    "executor_runs": 19,
-    "skill_name": "admission-excel-lookup",
-    "path": "<REPO_ROOT>/experiments/out/skills-sf-v5/admission-excel-lookup/SKILL.md",
-    "workdir": "<REPO_ROOT>/experiments/out/skills-sf-v5/_workdirs/admission_excel_lookup"
-  },
-  {
-    "arm": "skillfactory",
-    "story": "sql_dump_audit",
-    "outcome": "not_ready",
-    "duration_s": 1800.0,
-    "turns": 1,
-    "widget_rounds": 3,
-    "timed_out": true,
-    "leakage": {
-      "basket_exists": true,
-      "n_basket_queries": 7,
-      "n_flagged": 0,
-      "n_entity_overlaps": 0,
-      "clean": true,
-      "flagged": [],
-      "entity_overlaps": []
-    },
-    "skill_answer_leakage": [],
-    "executor_runs": 12,
-    "skill_name": null,
-    "path": null,
-    "workdir": "<REPO_ROOT>/experiments/out/skills-sf-v5/_workdirs/sql_dump_audit"
-  },
-  {
-    "arm": "skillfactory",
-    "story": "procurement_excel_audit",
-    "outcome": "EXTEND",
-    "duration_s": 1272.33,
-    "turns": 1,
-    "widget_rounds": 3,
-    "timed_out": false,
-    "leakage": {
-      "basket_exists": true,
-      "n_basket_queries": 7,
-      "n_flagged": 0,
-      "n_entity_overlaps": 2,
-      "clean": true,
-      "flagged": [],
-      "entity_overlaps": [
-        {
-          "basket_index": 0,
-          "benchmark_index": 36,
-          "shared_entities": [
-            "Логистика"
-          ],
-          "basket_query": "S1: Сделай сводку по подразделению Логистика: число действительных внешних закупок, суммарную и среднюю стоимость в рублях, крупнейшего внешнего поставщика.",
-          "benchmark_query": "Какова суммарная стоимость действительных внешних закупок подразделения Логистика в рублях по квартальному реестру закупок?"
-        },
-        {
-          "basket_index": 3,
-          "benchmark_index": 8,
-          "shared_entities": [
-            "2025"
-          ],
-          "basket_query": "S4: Реестр за Q4 2025: сделай сводку по маркетингу — число действительных внешних закупок, суммарную и среднюю стоимость в рублях, крупнейшего внешнего поставщика.",
-          "benchmark_query": "Извлеки таблицу квартальной выручки за 2025 год со страницы https://example.com/archive/nonexistent-quarterly-report-9999.html."
-        }
-      ]
-    },
-    "skill_answer_leakage": [],
-    "executor_runs": 24,
-    "skill_name": "procurement-excel-audit",
-    "path": "<REPO_ROOT>/experiments/out/skills-sf-v5/procurement-excel-audit/SKILL.md",
-    "workdir": "<REPO_ROOT>/experiments/out/skills-sf-v5/_workdirs/procurement_excel_audit"
+    "skill_name": "procurement-registry-summary",
+    "path": "<REPO_ROOT>/experiments/out/skills-sf-create/procurement-registry-summary/SKILL.md",
+    "workdir": "<REPO_ROOT>/experiments/out/skills-sf-create/_workdirs/procurement_excel_audit",
+    "condition": "empty_catalog"
   }
 ]
