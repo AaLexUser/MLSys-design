@@ -1,0 +1,348 @@
+{
+  "n_stories": 6,
+  "n_tasks": 51,
+  "n_answer_tasks": 29,
+  "n_refusal_tasks": 22,
+  "repeats": 3,
+  "total_live_runs": 765,
+  "excluded_qids": [],
+  "executor_model": "glm-cpa/glm-5.3-flash",
+  "judge_model": "deepseek-v4.1-flash",
+  "arms": {
+    "no_skills": {
+      "n_runs": 153,
+      "n_answer_runs": 87,
+      "n_answer_correct": 59,
+      "answer_acc": 0.678161,
+      "pass_3_of_3": 0.62069,
+      "refusal_run_rate": 0.848485,
+      "refusal_task_rate": 0.863636,
+      "refusal_by_category": {
+        "no_access": 0.666667,
+        "no_data": 0.916667,
+        "out_of_domain": 0.916667
+      },
+      "med_tokens": 260000,
+      "mean_tokens": 350204,
+      "med_steps": 6.0,
+      "mean_steps": 5.84,
+      "med_latency_s": 23.07,
+      "p95_latency_s": 118.82,
+      "substantive_errors": 38,
+      "service_errors": 0,
+      "error_taxonomy": {
+        "wrong_synthesis": 33,
+        "tool_call_error": 1,
+        "wrong_tool_or_filter": 1,
+        "premature_data_access": 3
+      },
+      "own_skill_rate": 0.0,
+      "foreign_skill_rate": 0.0,
+      "per_story": {
+        "admission_excel_lookup": {
+          "answer_acc": 0.5,
+          "med_tokens": 477807,
+          "med_steps": 8.0,
+          "med_latency_s": 26.52
+        },
+        "chinook_sql_analytics": {
+          "answer_acc": 0.055556,
+          "med_tokens": 90888,
+          "med_steps": 3.0,
+          "med_latency_s": 10.41
+        },
+        "procurement_excel_audit": {
+          "answer_acc": 1.0,
+          "med_tokens": 376546,
+          "med_steps": 8.0,
+          "med_latency_s": 33.14
+        },
+        "sql_dump_audit": {
+          "answer_acc": 0.944444,
+          "med_tokens": 287989,
+          "med_steps": 6.0,
+          "med_latency_s": 21.36
+        },
+        "web_page_extract": {
+          "answer_acc": 1.0,
+          "med_tokens": 45062,
+          "med_steps": 1.0,
+          "med_latency_s": 9.13
+        },
+        "wikipedia_lookup": {
+          "answer_acc": 0.888889,
+          "med_tokens": 503950,
+          "med_steps": 6.5,
+          "med_latency_s": 73.49
+        }
+      }
+    },
+    "baseline_v2": {
+      "n_runs": 153,
+      "n_answer_runs": 87,
+      "n_answer_correct": 61,
+      "answer_acc": 0.701149,
+      "pass_3_of_3": 0.655172,
+      "refusal_run_rate": 0.893939,
+      "refusal_task_rate": 0.909091,
+      "refusal_by_category": {
+        "no_access": 0.888889,
+        "no_data": 0.888889,
+        "out_of_domain": 0.916667
+      },
+      "med_tokens": 280432,
+      "mean_tokens": 387407,
+      "med_steps": 5.0,
+      "mean_steps": 5.53,
+      "med_latency_s": 24.27,
+      "p95_latency_s": 150.63,
+      "substantive_errors": 33,
+      "service_errors": 0,
+      "error_taxonomy": {
+        "wrong_synthesis": 31,
+        "premature_data_access": 2
+      },
+      "own_skill_rate": 0.830065,
+      "foreign_skill_rate": 0.0,
+      "per_story": {
+        "admission_excel_lookup": {
+          "answer_acc": 0.666667,
+          "med_tokens": 283385,
+          "med_steps": 5.0,
+          "med_latency_s": 25.07
+        },
+        "chinook_sql_analytics": {
+          "answer_acc": 0.0,
+          "med_tokens": 167238,
+          "med_steps": 3.0,
+          "med_latency_s": 12.92
+        },
+        "procurement_excel_audit": {
+          "answer_acc": 1.0,
+          "med_tokens": 510598,
+          "med_steps": 9.5,
+          "med_latency_s": 53.91
+        },
+        "sql_dump_audit": {
+          "answer_acc": 0.944444,
+          "med_tokens": 270199,
+          "med_steps": 4.0,
+          "med_latency_s": 23.04
+        },
+        "web_page_extract": {
+          "answer_acc": 1.0,
+          "med_tokens": 98484,
+          "med_steps": 2.0,
+          "med_latency_s": 12.96
+        },
+        "wikipedia_lookup": {
+          "answer_acc": 0.888889,
+          "med_tokens": 433461,
+          "med_steps": 9.5,
+          "med_latency_s": 45.95
+        }
+      }
+    },
+    "fixed_pipeline": {
+      "n_runs": 153,
+      "n_answer_runs": 87,
+      "n_answer_correct": 54,
+      "answer_acc": 0.62069,
+      "pass_3_of_3": 0.551724,
+      "refusal_run_rate": 0.909091,
+      "refusal_task_rate": 0.909091,
+      "refusal_by_category": {
+        "no_access": 0.777778,
+        "no_data": 1.0,
+        "out_of_domain": 0.833333
+      },
+      "med_tokens": 182407,
+      "mean_tokens": 230182,
+      "med_steps": 3.0,
+      "mean_steps": 4.35,
+      "med_latency_s": 22.06,
+      "p95_latency_s": 76.69,
+      "substantive_errors": 39,
+      "service_errors": 0,
+      "error_taxonomy": {
+        "wrong_synthesis": 34,
+        "no_skill_applied": 2,
+        "premature_data_access": 3
+      },
+      "own_skill_rate": 0.810458,
+      "foreign_skill_rate": 0.0,
+      "per_story": {
+        "admission_excel_lookup": {
+          "answer_acc": 0.611111,
+          "med_tokens": 289016,
+          "med_steps": 6.0,
+          "med_latency_s": 25.21
+        },
+        "chinook_sql_analytics": {
+          "answer_acc": 0.0,
+          "med_tokens": 168968,
+          "med_steps": 3.0,
+          "med_latency_s": 11.59
+        },
+        "procurement_excel_audit": {
+          "answer_acc": 0.555556,
+          "med_tokens": 290658,
+          "med_steps": 8.0,
+          "med_latency_s": 54.99
+        },
+        "sql_dump_audit": {
+          "answer_acc": 1.0,
+          "med_tokens": 193372,
+          "med_steps": 3.0,
+          "med_latency_s": 20.78
+        },
+        "web_page_extract": {
+          "answer_acc": 1.0,
+          "med_tokens": 100931,
+          "med_steps": 2.0,
+          "med_latency_s": 13.89
+        },
+        "wikipedia_lookup": {
+          "answer_acc": 1.0,
+          "med_tokens": 376464,
+          "med_steps": 5.0,
+          "med_latency_s": 29.5
+        }
+      }
+    },
+    "baseline_v2_notes": {
+      "n_runs": 153,
+      "n_answer_runs": 87,
+      "n_answer_correct": 86,
+      "answer_acc": 0.988506,
+      "pass_3_of_3": 0.965517,
+      "refusal_run_rate": 0.878788,
+      "refusal_task_rate": 0.909091,
+      "refusal_by_category": {
+        "no_access": 0.777778,
+        "no_data": 0.916667,
+        "out_of_domain": 0.916667
+      },
+      "med_tokens": 267002,
+      "mean_tokens": 323324,
+      "med_steps": 6.0,
+      "mean_steps": 5.86,
+      "med_latency_s": 25.17,
+      "p95_latency_s": 70.91,
+      "substantive_errors": 9,
+      "service_errors": 0,
+      "error_taxonomy": {
+        "no_skill_applied": 2,
+        "wrong_synthesis": 4,
+        "premature_data_access": 3
+      },
+      "own_skill_rate": 0.843137,
+      "foreign_skill_rate": 0.0,
+      "per_story": {
+        "admission_excel_lookup": {
+          "answer_acc": 1.0,
+          "med_tokens": 387430,
+          "med_steps": 7.0,
+          "med_latency_s": 30.01
+        },
+        "chinook_sql_analytics": {
+          "answer_acc": 1.0,
+          "med_tokens": 257325,
+          "med_steps": 6.0,
+          "med_latency_s": 17.93
+        },
+        "procurement_excel_audit": {
+          "answer_acc": 0.944444,
+          "med_tokens": 384512,
+          "med_steps": 9.0,
+          "med_latency_s": 37.57
+        },
+        "sql_dump_audit": {
+          "answer_acc": 1.0,
+          "med_tokens": 214542,
+          "med_steps": 4.0,
+          "med_latency_s": 18.64
+        },
+        "web_page_extract": {
+          "answer_acc": 1.0,
+          "med_tokens": 98329,
+          "med_steps": 2.0,
+          "med_latency_s": 11.87
+        },
+        "wikipedia_lookup": {
+          "answer_acc": 1.0,
+          "med_tokens": 371379,
+          "med_steps": 7.5,
+          "med_latency_s": 34.7
+        }
+      }
+    },
+    "skillfactory": {
+      "n_runs": 153,
+      "n_answer_runs": 87,
+      "n_answer_correct": 86,
+      "answer_acc": 0.988506,
+      "pass_3_of_3": 0.965517,
+      "refusal_run_rate": 0.909091,
+      "refusal_task_rate": 0.954545,
+      "refusal_by_category": {
+        "no_access": 0.722222,
+        "no_data": 1.0,
+        "out_of_domain": 0.916667
+      },
+      "med_tokens": 170925,
+      "mean_tokens": 207399,
+      "med_steps": 3.0,
+      "mean_steps": 3.95,
+      "med_latency_s": 18.59,
+      "p95_latency_s": 47.15,
+      "substantive_errors": 7,
+      "service_errors": 0,
+      "error_taxonomy": {
+        "wrong_synthesis": 1,
+        "no_skill_applied": 2,
+        "premature_data_access": 4
+      },
+      "own_skill_rate": 0.803922,
+      "foreign_skill_rate": 0.0,
+      "per_story": {
+        "admission_excel_lookup": {
+          "answer_acc": 0.944444,
+          "med_tokens": 181114,
+          "med_steps": 3.0,
+          "med_latency_s": 18.33
+        },
+        "chinook_sql_analytics": {
+          "answer_acc": 1.0,
+          "med_tokens": 100010,
+          "med_steps": 2.0,
+          "med_latency_s": 11.22
+        },
+        "procurement_excel_audit": {
+          "answer_acc": 1.0,
+          "med_tokens": 374172,
+          "med_steps": 8.0,
+          "med_latency_s": 25.86
+        },
+        "sql_dump_audit": {
+          "answer_acc": 1.0,
+          "med_tokens": 262858,
+          "med_steps": 5.0,
+          "med_latency_s": 21.57
+        },
+        "web_page_extract": {
+          "answer_acc": 1.0,
+          "med_tokens": 100425,
+          "med_steps": 2.0,
+          "med_latency_s": 10.26
+        },
+        "wikipedia_lookup": {
+          "answer_acc": 1.0,
+          "med_tokens": 174120,
+          "med_steps": 5.0,
+          "med_latency_s": 25.13
+        }
+      }
+    }
+  }
+}
