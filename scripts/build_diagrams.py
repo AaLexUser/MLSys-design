@@ -20,6 +20,7 @@ class Svg:
     def __init__(self, width, height):
         self.w, self.h = width, height
         self.back, self.mid, self.front = [], [], []
+        self.has_muted = False
 
     def panel(self, x1, y1, x2, y2, title, color):
         self.back.append(
@@ -63,18 +64,43 @@ class Svg:
             + "</g>"
         )
 
+    def cylinder(self, x, y, w, h, lines, fill="white", size=16):
+        ry = 14
+        top = y + ry
+        bot = y + h - ry
+        body_d = f"M{x},{top} L{x},{bot} A{w / 2},{ry} 0 0,0 {x + w},{bot} L{x + w},{top}"
+        self.front.append(
+            f'<g class="node" data-shape="cylinder" data-x="{x}" data-y="{y}" '
+            f'data-w="{w}" data-h="{h}">'
+            f'<path d="{body_d}" fill="{FILL[fill]}" stroke="{INK}" stroke-width="1.8"/>'
+            f'<ellipse cx="{x + w / 2}" cy="{top}" rx="{w / 2}" ry="{ry}" '
+            f'fill="{FILL[fill]}" stroke="{INK}" stroke-width="1.8"/>'
+            + self._centered(lines, x + w / 2, y + h / 2 + 6, size, "t")
+            + "</g>"
+        )
+
     def end(self, cx, cy):
         self.front.append(
             f'<circle cx="{cx}" cy="{cy}" r="20" fill="#ffffff" stroke="{INK}" stroke-width="2"/>'
             f'<circle cx="{cx}" cy="{cy}" r="12" fill="{INK}"/>'
         )
 
-    def arrow(self, *pts, head=True):
+    def arrow(self, *pts, head=True, dashed=False, color=None, bridge=False):
         d = " ".join(f"{x},{y}" for x, y in pts)
-        marker = ' marker-end="url(#head)"' if head else ""
+        stroke = color or INK
+        if color:
+            self.has_muted = True
+        marker_id = "head-muted" if color else "head"
+        marker = f' marker-end="url(#{marker_id})"' if head else ""
+        dash = ' stroke-dasharray="6,4"' if dashed else ""
+        if bridge:
+            self.mid.append(
+                f'<polyline points="{d}" fill="none" stroke="#ffffff" stroke-width="5.5" '
+                f'stroke-linejoin="round"/>'
+            )
         self.mid.append(
-            f'<polyline points="{d}" fill="none" stroke="{INK}" stroke-width="1.8" '
-            f'stroke-linejoin="round"{marker}/>'
+            f'<polyline points="{d}" fill="none" stroke="{stroke}" stroke-width="1.8" '
+            f'stroke-linejoin="round"{dash}{marker}/>'
         )
 
     def label(self, lines, x, y, anchor="start", size=15):
@@ -83,6 +109,14 @@ class Svg:
         self.front.append(self._text(lines, x, y, size, anchor, cls="lbl"))
 
     def render(self):
+        muted_marker = (
+            '<marker id="head-muted" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" '
+            'markerHeight="9" orient="auto-start-reverse">'
+            '<path d="M0,0 L10,5 L0,10 z" fill="#6e7781"/>'
+            "</marker>"
+            if self.has_muted
+            else ""
+        )
         return (
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
             f'viewBox="0 0 {self.w} {self.h}" font-family="{FONT}">'
@@ -90,7 +124,7 @@ class Svg:
             '<marker id="head" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" '
             'markerHeight="9" orient="auto-start-reverse">'
             f'<path d="M0,0 L10,5 L0,10 z" fill="{INK}"/>'
-            "</marker></defs>"
+            f"</marker>{muted_marker}</defs>"
             f'<rect width="100%" height="100%" fill="#ffffff"/>'
             f"<style>.t,.lbl{{fill:{INK}}} .lbl{{fill:#3d444d}}</style>"
             + "".join(self.back + self.mid + self.front)
@@ -246,12 +280,125 @@ def fixed_pipeline():
     return s
 
 
+def deployment_architecture():
+    s = Svg(1580, 790)
+    s.panel(520, 24, 930, 480, "Контур SkillFactory", "blue")
+    s.panel(970, 24, 1556, 480, "Исполнение и модель", "green")
+
+    # Left: Users & Edge Proxy
+    s.box(24, 118, 206, 84, ["Методолог и", "владелец каталога"], size=16)
+    s.box(24, 310, 206, 84, ["Внешние клиенты", "и автопроверки"], size=16)
+    s.box(296, 202, 188, 108, ["Обратный прокси", "(вход, авторизация)"], size=16)
+
+    s.arrow((230, 160), (266, 160), (266, 232), (296, 232))
+    s.label("веб", 246, 148, "middle", size=14)
+    s.arrow((230, 352), (266, 352), (266, 278), (296, 278))
+    s.label("API", 246, 340, "middle", size=14)
+
+    # Core SkillFactory
+    s.box(580, 78, 250, 84, ["Сервер сессий", "(диалоги методолога)"], size=16)
+    s.box(580, 214, 250, 84, ["Шлюз инференса", "(API, кэш, защита)"], size=16)
+    s.box(580, 354, 250, 84, ["Реестр навыков", "(версии и согласование)"], size=16)
+
+    s.arrow((484, 226), (508, 226), (508, 120), (580, 120))
+    s.arrow((484, 256), (580, 256))
+    s.arrow((484, 286), (508, 286), (508, 396), (580, 396))
+    s.arrow((705, 298), (705, 354))
+    s.label("каталог", 715, 330, size=14)
+
+    # Execution & Model
+    s.box(1005, 78, 225, 84, ["Песочница агента", "(цикл SkillFactory)"], size=16)
+    s.box(1005, 214, 225, 84, ["Адаптер и ассистент", "(изолированные сессии)"], size=16)
+    s.box(1305, 78, 225, 84, ["Внешняя языковая", "модель (API)"], size=16)
+    s.box(1305, 214, 225, 84, ["Прослойка прав", "и сервисы данных"], size=16)
+
+    # Core -> Execution
+    s.arrow((830, 120), (1005, 120))
+    s.label("сессия", 918, 108, "middle", size=14)
+    s.arrow((1230, 120), (1305, 120))
+    s.label("модель", 1267, 108, "middle", size=14)
+    s.arrow((1117, 162), (1117, 214))
+    s.label("проверки", 1106, 196, "end", size=14)
+    s.arrow((830, 256), (1005, 256))
+    s.label("прогон", 918, 244, "middle", size=14)
+    s.arrow((1055, 162), (1055, 186), (878, 186), (878, 378), (830, 378), bridge=True)
+    s.label("сохранение", 965, 176, "middle", size=14)
+    s.arrow((830, 412), (1117, 412), (1117, 298))
+    s.label("проба навыка", 990, 400, "middle", size=14)
+    s.arrow((1230, 256), (1305, 256))
+    s.label("данные", 1267, 244, "middle", size=14)
+    s.arrow((1170, 214), (1170, 184), (1417, 184), (1417, 162))
+    s.label("API модели", 1294, 174, "middle", size=14)
+
+    # Bottom: Storage & Monitoring (start x1=566 so vertical session-DB drop runs cleanly outside)
+    s.panel(566, 534, 1556, 766, "Хранение и мониторинг", "yellow")
+    s.cylinder(600, 608, 224, 118, ["Хранилище сессий", "и версий навыков"], size=16)
+    s.cylinder(875, 608, 215, 118, ["Каталог навыков", "(Git)"], size=16)
+    s.box(1180, 616, 285, 102, ["Мониторинг", "и трассировка"], size=16)
+
+    # Downward arrows to storage & monitoring (dashed slate for telemetry, bridged storage path)
+    s.arrow((580, 146), (540, 146), (540, 667), (600, 667), bridge=True)
+    s.arrow((712, 438), (712, 608))
+    s.arrow((795, 438), (795, 512), (982, 512), (982, 608))
+    s.label("публикация", 890, 502, "middle", size=14)
+    s.arrow(
+        (930, 464),
+        (1124, 464),
+        (1124, 667),
+        (1180, 667),
+        dashed=True,
+        color="#6e7781",
+    )
+    s.label("метрики", 1114, 578, "end", size=14)
+    s.arrow(
+        (1215, 298),
+        (1215, 512),
+        (1322, 512),
+        (1322, 616),
+        dashed=True,
+        color="#6e7781",
+    )
+    s.label("трассы", 1272, 502, "middle", size=14)
+
+    return s
+
+
+def rollout_pipeline():
+    s = Svg(1480, 340)
+    s.panel(20, 20, 1460, 320, "Конвейер обновления модели, промптов и навыков", "blue")
+
+    s.box(50, 100, 210, 96, ["Кандидат", "(модель, промпт", "или пакет навыков)"], size=15)
+    s.box(315, 100, 215, 96, ["Контрольный прогон", "(бенчмарк и", "матрица режимов)"], size=15)
+    s.diamond(665, 148, 170, 118, ["Пороги 1.2", "пройдены?"], size=15)
+    s.box(820, 100, 190, 96, ["Теневой прогон", "(прошлые запросы)"], size=15)
+    s.box(1065, 100, 190, 96, ["Канареечный", "запуск (1 отдел)"], size=15)
+    s.box(1305, 100, 130, 96, ["Релиз", "в каталог"], fill="good", size=15)
+    s.box(570, 238, 190, 62, ["Отклонить кандидата"], fill="bad", size=15)
+    s.box(1065, 238, 190, 62, ["Откат по Git (2-3 мин)"], fill="bad", size=15)
+
+    s.arrow((260, 148), (315, 148))
+    s.arrow((530, 148), (580, 148))
+    s.arrow((750, 148), (820, 148))
+    s.label("да", 782, 136, "middle", size=14)
+    s.arrow((665, 207), (665, 238))
+    s.label("нет", 682, 226, size=14)
+    s.arrow((1010, 148), (1065, 148))
+    s.arrow((1255, 148), (1305, 148))
+    s.label("ок", 1280, 136, "middle", size=14)
+    s.arrow((1160, 196), (1160, 238))
+    s.label("сбой", 1172, 222, size=14)
+
+    return s
+
+
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "docs/diagrams"
     for name, fn in [
         ("skill-factory-agent", agent),
         ("skill-factory-baseline", baseline),
         ("skill-factory-fixed-pipeline", fixed_pipeline),
+        ("skill-factory-deployment-architecture", deployment_architecture),
+        ("skill-factory-rollout-pipeline", rollout_pipeline),
     ]:
         with open(f"{out}/{name}.svg", "w", encoding="utf-8") as f:
             f.write(fn().render())

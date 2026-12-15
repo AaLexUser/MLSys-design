@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Control script for the isolated SkillFactory stack:
+#   sf4ctl {up|down|restart|status|logs|health}
+set -euo pipefail
+
+DEPLOY="${SKILLFACTORY_DIR:-/srv/skillfactory}"
+cd "$DEPLOY"
+
+compose() {
+  docker compose -f "$DEPLOY/docker-compose.yml" "$@"
+}
+
+case "${1:-status}" in
+  up)
+    systemctl --user start skillfactory-session.service
+    compose up -d
+    systemctl --user start skillfactory-api.service
+    ;;
+  down)
+    systemctl --user stop skillfactory-api.service || true
+    systemctl --user stop skillfactory-session.service || true
+    compose down
+    ;;
+  restart)
+    "$0" down
+    "$0" up
+    ;;
+  status)
+    systemctl --user status skillfactory-session.service --no-pager | head -4
+    systemctl --user status skillfactory-api.service --no-pager | head -4
+    compose ps
+    ;;
+  health)
+    echo "Gateway /healthz: $(curl -sS http://127.0.0.1:8090/healthz)"
+    echo "Gateway /readyz:  $(curl -sS http://127.0.0.1:8090/readyz)"
+    echo "Hub /healthz:     $(curl -sS http://127.0.0.1:4790/healthz)"
+    ;;
+  logs)
+    shift
+    n="${1:-30}"
+    journalctl --user -u skillfactory-session.service --no-pager -n "$n"
+    journalctl --user -u skillfactory-api.service --no-pager -n "$n"
+    compose logs --tail="$n"
+    ;;
+  *)
+    echo "usage: sf4ctl {up|down|restart|status|health|logs [lines]}"
+    exit 1
+    ;;
+esac

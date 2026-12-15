@@ -1,0 +1,33 @@
+name: skillfactory
+
+services:
+  hub:
+    image: node:24-bookworm
+    working_dir: /app
+    volumes:
+      - ${SKILLFACTORY_REPO_DIR}:/app/repo:ro
+      - ${SKILLFACTORY_STATE_DIR}/hub-data:/data/hub
+    env_file: ${SKILLFACTORY_ENV_FILE}
+    network_mode: host
+    environment:
+      HUB_DATA_DIR: /data/hub
+      HUB_HOST: 127.0.0.1
+      HUB_PORT: "${SKILL_HUB_PORT:-4790}"
+    command: ["node", "/app/repo/apps/skill-hub/src/main.ts"]
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.10.2
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${SKILLFACTORY_T3_SESSION_FILE}:/etc/caddy/t3-session.caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    network_mode: host
+    restart: unless-stopped
+    depends_on:
+      - hub
+
+volumes:
+  caddy_data:
+  caddy_config:
