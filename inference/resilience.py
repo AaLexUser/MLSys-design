@@ -11,6 +11,7 @@ import yaml
 
 from inference.models import CircuitState, RouteMetrics, SkillVerifyResponse
 
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n?(.*)$", re.S)
 _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 _WORD_RE = re.compile(r"[a-zа-яё0-9]+", re.I)
@@ -198,7 +199,7 @@ def validate_skill_markdown(
     else:
         raw_fm, body = match.group(1), match.group(2).strip()
         try:
-            fm = yaml.safe_load(raw_fm)
+            fm = yaml.load(raw_fm, Loader=_YAML_LOADER)
         except yaml.YAMLError as exc:
             errors.append(f"Invalid YAML frontmatter: {exc}")
             fm = None

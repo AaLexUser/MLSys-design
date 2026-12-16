@@ -5,14 +5,15 @@ import contextlib
 import json
 import time
 import uuid
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request, Response, status
+from fastapi import FastAPI, HTTPException, Response, status
 from fastapi.responses import PlainTextResponse
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from inference.client import GatewaySettings, LiveBackend, MockBackend, SkillFactoryBackend
 from inference.models import (
@@ -41,16 +42,62 @@ class _CatalogCache:
         self.expires_at = 0.0
         self.items: list[CatalogItem] = []
         self.hub_ok = False
+        self.cached_json: bytes | None = None
+        self.lock = asyncio.Lock()
 
-    def get(self) -> tuple[list[CatalogItem], bool] | None:
-        if time.monotonic() < self.expires_at:
-            return self.items, self.hub_ok
+    def get_fresh_bytes(self) -> bytes | None:
+        if self.cached_json is not None and time.monotonic() < self.expires_at:
+            return self.cached_json
         return None
 
-    def set(self, items: list[CatalogItem], hub_ok: bool) -> None:
+    def get_stale_bytes(self) -> bytes | None:
+        return self.cached_json
+
+    def set(self, mode: str, items: list[CatalogItem], hub_ok: bool) -> bytes:
         self.items = items
         self.hub_ok = hub_ok
         self.expires_at = time.monotonic() + self.ttl_s
+        cached_model = CatalogSummaryResponse(
+            mode=mode,  # type: ignore[arg-type]
+            cached=True,
+            skill_count=len(items),
+            skills=items,
+            hub_ok=hub_ok,
+        )
+        self.cached_json = cached_model.model_dump_json().encode("utf-8")
+        fresh_model = cached_model.model_copy(update={"cached": False})
+        return fresh_model.model_dump_json().encode("utf-8")
+
+
+class _MetricsMiddleware:
+    """Zero-allocation pure ASGI middleware for route latency and status tracking."""
+
+    def __init__(self, app: ASGIApp, metrics: MetricsRegistry) -> None:
+        self.app = app
+        self.metrics = metrics
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        t0 = time.perf_counter()
+        status_code = 500
+
+        async def _send(message: Message) -> None:
+            nonlocal status_code
+            if message["type"] == "http.response.start":
+                status_code = int(message["status"])
+            await send(message)
+
+        try:
+            await self.app(scope, receive, _send)
+        finally:
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            route_obj = scope.get("route")
+            route_path = getattr(route_obj, "path", scope.get("path", "/"))
+            method = scope.get("method", "GET")
+            self.metrics.observe(f"{method} {route_path}", elapsed_ms, status_code)
 
 
 class _JobStore:
@@ -134,16 +181,7 @@ def create_app(
         description="HTTP gateway for isolated SkillFactory inference and skill validation.",
         lifespan=lifespan,
     )
-
-    @app.middleware("http")
-    async def observe_requests(request: Request, call_next: Callable[[Request], Any]) -> Response:
-        t0 = time.perf_counter()
-        response = await call_next(request)
-        elapsed_ms = (time.perf_counter() - t0) * 1000.0
-        route_obj = request.scope.get("route")
-        route_path = getattr(route_obj, "path", request.url.path)
-        metrics.observe(f"{request.method} {route_path}", elapsed_ms, response.status_code)
-        return response
+    app.add_middleware(_MetricsMiddleware, metrics=metrics)
 
     @app.get("/healthz", response_model=HealthResponse)
     async def healthz() -> HealthResponse:
@@ -186,32 +224,46 @@ def create_app(
             routes=metrics.snapshot_routes(),
         )
 
-    @app.get("/api/v1/catalog", response_model=CatalogSummaryResponse)
-    async def get_catalog(refresh: bool = False) -> CatalogSummaryResponse:
-        if not refresh and (hit := cache.get()) is not None:
-            items, hub_ok = hit
-            return CatalogSummaryResponse(
-                mode=active_backend.mode,
-                cached=True,
-                skill_count=len(items),
-                skills=items,
-                hub_ok=hub_ok,
-            )
+    refresh_task: asyncio.Task[Any] | None = None
+
+    async def _refresh_catalog_bg() -> None:
+        nonlocal refresh_task
         try:
-            items, hub_ok = await active_backend.list_catalog()
-            cache.set(items, hub_ok)
-            return CatalogSummaryResponse(
-                mode=active_backend.mode,
-                cached=False,
-                skill_count=len(items),
-                skills=items,
-                hub_ok=hub_ok,
-            )
-        except Exception as exc:
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail=f"Catalog upstream failed: {exc}",
-            ) from exc
+            async with cache.lock:
+                if cache.get_fresh_bytes() is not None:
+                    return
+                items, hub_ok = await active_backend.list_catalog()
+                cache.set(active_backend.mode, items, hub_ok)
+        except Exception:
+            pass
+        finally:
+            refresh_task = None
+
+    @app.get("/api/v1/catalog", response_model=CatalogSummaryResponse)
+    async def get_catalog(refresh: bool = False) -> Response:
+        nonlocal refresh_task
+        if not refresh:
+            if (fresh := cache.get_fresh_bytes()) is not None:
+                return Response(content=fresh, media_type="application/json")
+            if (stale := cache.get_stale_bytes()) is not None:
+                if refresh_task is None or refresh_task.done():
+                    refresh_task = asyncio.create_task(_refresh_catalog_bg())
+                    bg_tasks.add(refresh_task)
+                    refresh_task.add_done_callback(bg_tasks.discard)
+                return Response(content=stale, media_type="application/json")
+
+        async with cache.lock:
+            if not refresh and (fresh := cache.get_fresh_bytes()) is not None:
+                return Response(content=fresh, media_type="application/json")
+            try:
+                items, hub_ok = await active_backend.list_catalog()
+                fresh_bytes = cache.set(active_backend.mode, items, hub_ok)
+                return Response(content=fresh_bytes, media_type="application/json")
+            except Exception as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail=f"Catalog upstream failed: {exc}",
+                ) from exc
 
     @app.post("/api/v1/verify-skill", response_model=SkillVerifyResponse)
     async def verify_skill(req: SkillVerifyRequest) -> SkillVerifyResponse:

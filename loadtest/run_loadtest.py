@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
+import http.client
 import json
 import math
 import os
@@ -10,10 +12,12 @@ import statistics
 import subprocess
 import time
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 
@@ -28,6 +32,8 @@ description: Проверка структуры реестра закупок �
 2. Оставь только последнюю редакцию каждой заявки и исключи отменённые строки.
 3. Если валюта не указана, приведи итоговую сумму к рублям.
 """
+
+SAMPLE_VERIFY_BODY = json.dumps({"content": SAMPLE_SKILL_MD}).encode("utf-8")
 
 SAMPLE_E2E_QUESTIONS = [
     (
@@ -116,19 +122,223 @@ def sample_process_stats() -> list[dict[str, Any]]:
         parts = ln.strip().split(None, 4)
         if len(parts) < 5:
             continue
-        pid, pcpu, rss_kb, comm, args = parts
+        _pid, pcpu, rss_kb, comm, args = parts
         if any(
             tok in args for tok in ("inference.app:app", "4790", "3791", "8090", "run_loadtest")
         ):
+            role = (
+                "inference-gateway"
+                if comm == "uvicorn"
+                else "session-server"
+                if "node" in comm
+                else "loadtest-generator"
+                if "python" in comm
+                else comm
+            )
             rows.append(
                 {
-                    "pid": int(pid),
+                    "role": role,
+                    "comm": comm,
                     "cpu_pct": float(pcpu),
                     "rss_mb": round(int(rss_kb) / 1024.0, 1),
-                    "comm": comm,
                 }
             )
     return rows
+
+
+def _make_conn(url: str, timeout: float = 15.0) -> tuple[http.client.HTTPConnection, str]:
+    parsed = urlparse(url)
+    host = parsed.hostname or "127.0.0.1"
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    prefix = parsed.path.rstrip("/")
+    if parsed.scheme == "https":
+        return http.client.HTTPSConnection(host, port, timeout=timeout), prefix
+    return http.client.HTTPConnection(host, port, timeout=timeout), prefix
+
+
+def _http_worker_chunk(
+    spec: tuple[str, str, str, str, str, int, int, int],
+) -> tuple[list[float], dict[str, int], int, int]:
+    """Execute one chunk of control-plane HTTP requests with persistent keep-alive sockets."""
+    scenario, base_url, hub_url, t3_url, auth_header, local_conc, n_reqs, seq_offset = spec
+    headers_get: dict[str, str] = {"Connection": "keep-alive"}
+    headers_post: dict[str, str] = {
+        "Content-Type": "application/json",
+        "Connection": "keep-alive",
+    }
+    if auth_header:
+        headers_get["Authorization"] = auth_header
+        headers_post["Authorization"] = auth_header
+
+    per_thread_counts = [
+        n_reqs // local_conc + (1 if i < n_reqs % local_conc else 0) for i in range(local_conc)
+    ]
+
+    def _thread_loop(t_idx: int, count: int) -> tuple[list[float], Counter[str], int, int]:
+        lats: list[float] = []
+        codes: Counter[str] = Counter()
+        ok = 0
+        err = 0
+
+        if scenario == "A":
+            conn_a, pref_a = _make_conn(base_url)
+            try:
+                for step in range(count):
+                    seq = seq_offset + t_idx + step * local_conc
+                    t0 = time.perf_counter()
+                    try:
+                        if seq % 2 == 0:
+                            conn_a.request(
+                                "POST",
+                                f"{pref_a}/api/v1/verify-skill",
+                                body=SAMPLE_VERIFY_BODY,
+                                headers=headers_post,
+                            )
+                        else:
+                            conn_a.request("GET", f"{pref_a}/api/v1/catalog", headers=headers_get)
+                        resp = conn_a.getresponse()
+                        raw = resp.read()
+                        lats.append((time.perf_counter() - t0) * 1000.0)
+                        codes[str(resp.status)] += 1
+                        if resp.status == 200:
+                            payload = json.loads(raw)
+                            if payload.get("valid") is True or "skill_count" in payload:
+                                ok += 1
+                            else:
+                                err += 1
+                        else:
+                            err += 1
+                    except Exception as exc:
+                        lats.append((time.perf_counter() - t0) * 1000.0)
+                        codes[type(exc).__name__] += 1
+                        err += 1
+                        conn_a.close()
+                        conn_a, pref_a = _make_conn(base_url)
+            finally:
+                conn_a.close()
+        else:
+            conn_h, pref_h = _make_conn(hub_url)
+            conn_t, pref_t = _make_conn(t3_url)
+            plain_hdr = {"Connection": "keep-alive"}
+            try:
+                for step in range(count):
+                    seq = seq_offset + t_idx + step * local_conc
+                    t0 = time.perf_counter()
+                    try:
+                        if seq % 2 == 0:
+                            conn_h.request("GET", f"{pref_h}/healthz", headers=plain_hdr)
+                            resp = conn_h.getresponse()
+                        else:
+                            conn_t.request("GET", f"{pref_t}/api/auth/session", headers=plain_hdr)
+                            resp = conn_t.getresponse()
+                        raw = resp.read()
+                        lats.append((time.perf_counter() - t0) * 1000.0)
+                        codes[str(resp.status)] += 1
+                        if resp.status == 200:
+                            payload = json.loads(raw)
+                            if payload.get("ok") is True or "auth" in payload:
+                                ok += 1
+                            else:
+                                err += 1
+                        else:
+                            err += 1
+                    except Exception as exc:
+                        lats.append((time.perf_counter() - t0) * 1000.0)
+                        codes[type(exc).__name__] += 1
+                        err += 1
+                        conn_h.close()
+                        conn_t.close()
+                        conn_h, pref_h = _make_conn(hub_url)
+                        conn_t, pref_t = _make_conn(t3_url)
+            finally:
+                conn_h.close()
+                conn_t.close()
+
+        return lats, codes, ok, err
+
+    if local_conc == 1:
+        lats, codes, ok, err = _thread_loop(0, per_thread_counts[0])
+        return lats, dict(codes), ok, err
+
+    all_lats: list[float] = []
+    all_codes: Counter[str] = Counter()
+    all_ok = 0
+    all_err = 0
+    with ThreadPoolExecutor(max_workers=local_conc) as tpool:
+        futs = [
+            tpool.submit(_thread_loop, i, cnt) for i, cnt in enumerate(per_thread_counts) if cnt > 0
+        ]
+        for f in futs:
+            lats, codes, ok, err = f.result()
+            all_lats.extend(lats)
+            all_codes.update(codes)
+            all_ok += ok
+            all_err += err
+    return all_lats, dict(all_codes), all_ok, all_err
+
+
+def _run_mp_batch(
+    pool: ProcessPoolExecutor,
+    scenario: str,
+    base_url: str,
+    hub_url: str,
+    t3_url: str,
+    auth_header: str,
+    concurrency: int,
+    total_requests: int,
+    max_procs: int,
+    run_idx: int,
+) -> RunMetrics:
+    n_procs = min(concurrency, max_procs)
+    concs = [
+        concurrency // n_procs + (1 if i < concurrency % n_procs else 0) for i in range(n_procs)
+    ]
+    reqs = [
+        total_requests // n_procs + (1 if i < total_requests % n_procs else 0)
+        for i in range(n_procs)
+    ]
+
+    specs = []
+    offset = 0
+    for lc, nr in zip(concs, reqs, strict=True):
+        if nr > 0:
+            specs.append((scenario, base_url, hub_url, t3_url, auth_header, lc, nr, offset))
+            offset += nr
+
+    wall0 = time.perf_counter()
+    if len(specs) == 1:
+        chunk_results = [_http_worker_chunk(specs[0])]
+    else:
+        chunk_results = list(pool.map(_http_worker_chunk, specs))
+    wall_s = max(1e-6, time.perf_counter() - wall0)
+
+    latencies: list[float] = []
+    codes: Counter[str] = Counter()
+    ok_count = 0
+    err_count = 0
+    for lats, cdict, ok, err in chunk_results:
+        latencies.extend(lats)
+        codes.update(cdict)
+        ok_count += ok
+        err_count += err
+
+    lat_sorted = sorted(latencies)
+    return RunMetrics(
+        run_idx=run_idx,
+        concurrency=concurrency,
+        total_requests=total_requests,
+        ok_requests=ok_count,
+        error_requests=err_count,
+        error_rate=round(err_count / max(1, total_requests), 4),
+        wall_s=round(wall_s, 3),
+        rps=round(total_requests / wall_s, 2),
+        p50_ms=round(percentile(lat_sorted, 50.0), 2),
+        p95_ms=round(percentile(lat_sorted, 95.0), 2),
+        p99_ms=round(percentile(lat_sorted, 99.0), 2),
+        min_ms=round(lat_sorted[0], 2) if lat_sorted else 0.0,
+        max_ms=round(lat_sorted[-1], 2) if lat_sorted else 0.0,
+        status_codes=dict(codes),
+    )
 
 
 async def _run_batch(
@@ -216,13 +426,23 @@ async def run_all(args: argparse.Namespace) -> dict[str, Any]:
     hub_url = args.hub_url.rstrip("/")
     t3_url = args.t3_url.rstrip("/")
 
-    limits = httpx.Limits(max_connections=200, max_keepalive_connections=100)
+    auth = None
+    auth_header = ""
+    if args.basic_auth:
+        user, _, pwd = args.basic_auth.partition(":")
+        auth = httpx.BasicAuth(user, pwd)
+        token = base64.b64encode(f"{user}:{pwd}".encode()).decode("ascii")
+        auth_header = f"Basic {token}"
+
+    max_procs = max(1, min(args.workers, os.cpu_count() or 4))
+
     results: dict[str, Any] = {
         "host": collect_host_info(),
         "config": {
             "gateway_url": base_url,
             "hub_url": hub_url,
             "t3_url": t3_url,
+            "generator": f"multiprocess-keepalive ({max_procs} workers)",
             "control_concurrencies": args.control_concurrencies,
             "control_repeats": args.control_repeats,
             "e2e_concurrencies": args.e2e_concurrencies,
@@ -231,14 +451,10 @@ async def run_all(args: argparse.Namespace) -> dict[str, Any]:
         "scenarios": {},
     }
 
-    auth = None
-    if args.basic_auth:
-        user, _, pwd = args.basic_auth.partition(":")
-        auth = httpx.BasicAuth(user, pwd)
-
+    limits = httpx.Limits(max_connections=200, max_keepalive_connections=100)
     async with httpx.AsyncClient(limits=limits, timeout=httpx.Timeout(195.0), auth=auth) as client:
-        # Warmup
-        for _ in range(5):
+        # Warmup caches, auth hash cache, and connection pools
+        for _ in range(10):
             await client.get(f"{base_url}/healthz")
             await client.get(f"{base_url}/api/v1/catalog")
             await client.post(f"{base_url}/api/v1/verify-skill", json={"content": SAMPLE_SKILL_MD})
@@ -246,67 +462,73 @@ async def run_all(args: argparse.Namespace) -> dict[str, Any]:
                 await client.get(f"{hub_url}/healthz")
                 await client.get(f"{t3_url}/api/auth/session")
 
-        # Scenario A: Control plane via Caddy -> FastAPI Inference Gateway (verify-skill + catalog)
-        scen_a_levels: list[dict[str, Any]] = []
-        for c in args.control_concurrencies:
-            n_req = max(60, c * 10)
-            runs: list[RunMetrics] = []
-            for r_idx in range(args.control_repeats):
-
-                async def _req_a(cl: httpx.AsyncClient, seq: int) -> httpx.Response:
-                    if seq % 2 == 0:
-                        return await cl.post(
-                            f"{base_url}/api/v1/verify-skill",
-                            json={"content": SAMPLE_SKILL_MD},
-                            timeout=15.0,
-                        )
-                    return await cl.get(f"{base_url}/api/v1/catalog", timeout=15.0)
-
-                def _val_a(resp: httpx.Response) -> bool:
-                    data = resp.json()
-                    return bool(data.get("valid") is True or "skill_count" in data)
-
-                runs.append(await _run_batch(client, c, n_req, _req_a, _val_a, r_idx + 1))
-            scen_a_levels.append(summarize_level(runs))
-        results["scenarios"]["gateway_control_plane"] = {
-            "description": (
-                "Caddy (:8090) -> FastAPI Gateway (:4890): 50% POST /api/v1/verify-skill "
-                "+ 50% GET /api/v1/catalog (cached)"
-            ),
-            "levels": scen_a_levels,
-            "process_snapshot": sample_process_stats(),
-        }
-
-        # Scenario B: Core SkillFactory services (Skill Hub + T3 Server session endpoint)
-        if not args.skip_hub_t3:
-            scen_b_levels: list[dict[str, Any]] = []
+        with ProcessPoolExecutor(max_workers=max_procs) as pool:
+            # Scenario A: Control plane via Reverse Proxy -> FastAPI Gateway
+            scen_a_levels: list[dict[str, Any]] = []
             for c in args.control_concurrencies:
-                n_req = max(60, c * 10)
-                runs = []
-                for r_idx in range(args.control_repeats):
-
-                    async def _req_b(cl: httpx.AsyncClient, seq: int) -> httpx.Response:
-                        if seq % 2 == 0:
-                            return await cl.get(f"{hub_url}/healthz", timeout=15.0)
-                        return await cl.get(f"{t3_url}/api/auth/session", timeout=15.0)
-
-                    def _val_b(resp: httpx.Response) -> bool:
-                        data = resp.json()
-                        return bool(data.get("ok") is True or "auth" in data)
-
-                    runs.append(await _run_batch(client, c, n_req, _req_b, _val_b, r_idx + 1))
-                scen_b_levels.append(summarize_level(runs))
-            results["scenarios"]["hub_and_t3_services"] = {
+                n_req = max(200, c * 40)
+                runs = [
+                    _run_mp_batch(
+                        pool,
+                        "A",
+                        base_url,
+                        hub_url,
+                        t3_url,
+                        auth_header,
+                        c,
+                        n_req,
+                        max_procs,
+                        r_idx + 1,
+                    )
+                    for r_idx in range(args.control_repeats)
+                ]
+                scen_a_levels.append(summarize_level(runs))
+            results["scenarios"]["gateway_control_plane"] = {
                 "description": (
-                    "Isolated Skill Hub (:4790 /healthz) + "
-                    "Isolated T3 Server (:3791 /api/auth/session)"
+                    "Reverse Proxy -> FastAPI Gateway: 50% POST /api/v1/verify-skill "
+                    "+ 50% GET /api/v1/catalog (cached)"
                 ),
-                "levels": scen_b_levels,
+                "levels": scen_a_levels,
                 "process_snapshot": sample_process_stats(),
             }
 
-        # Scenario C: End-to-End Inference via Caddy -> Gateway -> B2E Assistant -> LLM
-        if not args.skip_e2e:
+            # Scenario B: Core SkillFactory services (Skill Registry + Session Server)
+            if not args.skip_hub_t3:
+                scen_b_levels: list[dict[str, Any]] = []
+                for c in args.control_concurrencies:
+                    n_req = max(200, c * 40)
+                    runs = [
+                        _run_mp_batch(
+                            pool,
+                            "B",
+                            base_url,
+                            hub_url,
+                            t3_url,
+                            auth_header,
+                            c,
+                            n_req,
+                            max_procs,
+                            r_idx + 1,
+                        )
+                        for r_idx in range(args.control_repeats)
+                    ]
+                    scen_b_levels.append(summarize_level(runs))
+                results["scenarios"]["hub_and_t3_services"] = {
+                    "description": (
+                        "Isolated Skill Registry (/healthz) + Session Server (/api/auth/session)"
+                    ),
+                    "levels": scen_b_levels,
+                    "process_snapshot": sample_process_stats(),
+                }
+
+        # Scenario C: End-to-End Inference via Reverse Proxy -> Gateway -> Assistant -> LLM
+        if args.reuse_e2e_from:
+            prev = json.loads(args.reuse_e2e_from.read_text(encoding="utf-8"))
+            if "e2e_assistant_inference" in prev.get("scenarios", {}):
+                results["scenarios"]["e2e_assistant_inference"] = prev["scenarios"][
+                    "e2e_assistant_inference"
+                ]
+        elif not args.skip_e2e:
             scen_c_levels: list[dict[str, Any]] = []
             delivered_ok = 0
             delivered_total = 0
@@ -367,6 +589,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--hub-url", default="http://127.0.0.1:4790")
     p.add_argument("--t3-url", default="http://127.0.0.1:3791")
     p.add_argument("--basic-auth", default="", help="Optional user:password for reverse proxy")
+    p.add_argument("--workers", type=int, default=8, help="Worker processes for Scenarios A & B")
     p.add_argument("--control-concurrencies", type=int, nargs="+", default=[1, 5, 10, 25, 50])
     p.add_argument("--control-repeats", type=int, default=5)
     p.add_argument("--e2e-concurrencies", type=int, nargs="+", default=[1, 2, 4, 8])
@@ -374,6 +597,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--e2e-requests-per-level", type=int, default=4)
     p.add_argument("--skip-hub-t3", action="store_true")
     p.add_argument("--skip-e2e", action="store_true")
+    p.add_argument("--reuse-e2e-from", type=Path, default=None)
     p.add_argument("--out", type=Path, default=Path("loadtest/results.json"))
     return p.parse_args(argv)
 

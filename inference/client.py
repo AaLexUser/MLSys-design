@@ -201,24 +201,39 @@ class LiveBackend:
         return items, hub_probe.ok
 
     async def _post_with_retry(
-        self, url: str, json_body: dict[str, Any], timeout_s: float
+        self,
+        url: str,
+        json_body: dict[str, Any],
+        *,
+        deadline: float,
+        step_timeout_s: float,
     ) -> dict[str, Any]:
         last_exc: Exception | None = None
         for attempt in range(self.settings.max_retries + 1):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise httpx.ReadTimeout("End-to-end request deadline exceeded")
+            attempt_timeout = min(remaining, step_timeout_s)
             try:
                 resp = await self._client.post(
-                    url, headers=self._b2e_headers(), json=json_body, timeout=timeout_s
+                    url, headers=self._b2e_headers(), json=json_body, timeout=attempt_timeout
                 )
-                if resp.status_code >= 500 and attempt < self.settings.max_retries:
-                    await asyncio.sleep(self.settings.retry_base_delay_s * (2**attempt))
-                    continue
+                if resp.status_code >= 500:
+                    delay = self.settings.retry_base_delay_s * (2**attempt)
+                    if (
+                        attempt < self.settings.max_retries
+                        and (deadline - time.monotonic()) > delay
+                    ):
+                        await asyncio.sleep(delay)
+                        continue
                 resp.raise_for_status()
                 data = resp.json()
                 return data if isinstance(data, dict) else {"raw": data}
             except (httpx.TransportError, httpx.TimeoutException) as exc:
                 last_exc = exc
-                if attempt < self.settings.max_retries:
-                    await asyncio.sleep(self.settings.retry_base_delay_s * (2**attempt))
+                delay = self.settings.retry_base_delay_s * (2**attempt)
+                if attempt < self.settings.max_retries and (deadline - time.monotonic()) > delay:
+                    await asyncio.sleep(delay)
                     continue
                 raise
         assert last_exc is not None
@@ -237,6 +252,7 @@ class LiveBackend:
             raise CircuitOpenError("Upstream assistant circuit breaker is OPEN")
 
         t0 = time.perf_counter()
+        deadline = time.monotonic() + timeout_s
         emp = employee_id or self.settings.b2e_employee_id
         session_body: dict[str, Any] = {
             "employee_id": emp,
@@ -255,7 +271,10 @@ class LiveBackend:
         session_id: str | None = None
         try:
             created = await self._post_with_retry(
-                f"{self.settings.b2e_url}/sessions", session_body, min(30.0, timeout_s)
+                f"{self.settings.b2e_url}/sessions",
+                session_body,
+                deadline=deadline,
+                step_timeout_s=min(30.0, timeout_s),
             )
             session_id = str(created.get("session_id") or "")
             if not session_id:
@@ -276,7 +295,8 @@ class LiveBackend:
             reply = await self._post_with_retry(
                 f"{self.settings.b2e_url}/sessions/{session_id}/messages",
                 {"content": question},
-                timeout_s,
+                deadline=deadline,
+                step_timeout_s=timeout_s,
             )
             raw_answer = str(
                 reply.get("answer") or reply.get("content") or reply.get("message") or ""

@@ -323,8 +323,8 @@ def deployment_architecture():
     s.label("прогон", 918, 244, "middle", size=14)
     s.arrow((1055, 162), (1055, 186), (878, 186), (878, 378), (830, 378), bridge=True)
     s.label("сохранение", 965, 176, "middle", size=14)
-    s.arrow((830, 412), (1117, 412), (1117, 298))
-    s.label("проба навыка", 990, 400, "middle", size=14)
+    s.arrow((830, 412), (1025, 412), (1025, 298))
+    s.label("проба навыка", 928, 400, "middle", size=14)
     s.arrow((1230, 256), (1305, 256))
     s.label("данные", 1267, 244, "middle", size=14)
     s.arrow((1170, 214), (1170, 184), (1417, 184), (1417, 162))
@@ -339,17 +339,19 @@ def deployment_architecture():
     # Downward arrows to storage & monitoring (dashed slate for telemetry, bridged storage path)
     s.arrow((580, 146), (540, 146), (540, 667), (600, 667), bridge=True)
     s.arrow((712, 438), (712, 608))
-    s.arrow((795, 438), (795, 512), (982, 512), (982, 608))
-    s.label("публикация", 890, 502, "middle", size=14)
+    s.arrow((795, 438), (795, 512), (955, 512), (955, 609))
+    s.label("публикация", 875, 502, "middle", size=14)
     s.arrow(
         (930, 464),
-        (1124, 464),
-        (1124, 667),
+        (1145, 464),
+        (1145, 667),
         (1180, 667),
         dashed=True,
         color="#6e7781",
     )
-    s.label("метрики", 1114, 578, "end", size=14)
+    s.label("метрики", 1135, 578, "end", size=14)
+    s.arrow((1055, 612), (1055, 298), bridge=True)
+    s.label("чтение навыков", 1065, 360, size=14)
     s.arrow(
         (1215, 298),
         (1215, 512),
@@ -374,7 +376,7 @@ def rollout_pipeline():
     s.box(1065, 100, 190, 96, ["Канареечный", "запуск (1 отдел)"], size=15)
     s.box(1305, 100, 130, 96, ["Релиз", "в каталог"], fill="good", size=15)
     s.box(570, 238, 190, 62, ["Отклонить кандидата"], fill="bad", size=15)
-    s.box(1065, 238, 190, 62, ["Откат по Git (2-3 мин)"], fill="bad", size=15)
+    s.box(1065, 238, 190, 62, ["Откат версии в Git"], fill="bad", size=15)
 
     s.arrow((260, 148), (315, 148))
     s.arrow((530, 148), (580, 148))

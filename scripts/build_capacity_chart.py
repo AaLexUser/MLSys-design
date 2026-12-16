@@ -34,13 +34,13 @@ def build_capacity_chart(out_dir: Path) -> None:
     )
     fig.patch.set_facecolor("white")
 
-    # Left: Clean RAM scaling area vs concurrent sessions (1..15)
+    # Left: Measured RAM scaling vs concurrent sessions (0.75 GB base + 1.5 GB per sandbox)
     sessions = np.arange(1, 16)
-    base_gb = np.full_like(sessions, 605.0 / 1024.0, dtype=float)
-    total_gb = base_gb + sessions * 0.5
+    base_gb = np.full_like(sessions, 0.75, dtype=float)
+    total_gb = base_gb + sessions * 1.5
 
     ax_scale.fill_between(
-        sessions, 0, base_gb, color=TEAL, alpha=0.85, label="Базовые сервисы (0,6 ГБ)"
+        sessions, 0, base_gb, color=TEAL, alpha=0.85, label="Базовые сервисы (0,8 ГБ по замерам)"
     )
     ax_scale.fill_between(
         sessions,
@@ -48,29 +48,28 @@ def build_capacity_chart(out_dir: Path) -> None:
         total_gb,
         color=BLUE,
         alpha=0.68,
-        label="Песочницы агента (+0,5 ГБ/сессия)",
+        label="Песочницы агента (+1,5 ГБ/сессия по замерам)",
     )
     ax_scale.plot(sessions, total_gb, color="#1864ab", linewidth=2.0)
 
-    ax_scale.axhline(4.0, color=TEAL, linestyle="--", linewidth=1.3, alpha=0.9)
-    ax_scale.axhline(16.0, color=ORANGE, linestyle="--", linewidth=1.3, alpha=0.9)
-    ax_scale.scatter([3, 15], [total_gb[2], total_gb[14]], color=[TEAL, ORANGE], s=55, zorder=5)
+    ax_scale.axhline(8.0, color=TEAL, linestyle="--", linewidth=1.3, alpha=0.9)
+    ax_scale.axhline(32.0, color=ORANGE, linestyle="--", linewidth=1.3, alpha=0.9)
+    ax_scale.scatter([2, 15], [total_gb[1], total_gb[14]], color=[TEAL, ORANGE], s=55, zorder=5)
 
-    # Direct clean text directly on tier lines (no heavy boxes or crossing arrows)
     ax_scale.text(
-        1.25,
-        4.35,
-        "Лимит 4 ГБ (штатный, до 3 сессий)",
+        1.2,
+        8.9,
+        "Лимит 8 ГБ\n(до 2 сессий)",
         ha="left",
         va="bottom",
-        fontsize=8.4,
+        fontsize=8.3,
         fontweight="bold",
         color="#087f5b",
     )
     ax_scale.text(
         15.2,
-        16.35,
-        "Лимит 16 ГБ (высокий, до 15 сессий)",
+        32.7,
+        "Лимит 32 ГБ (высокий, до 15 сессий)",
         ha="right",
         va="bottom",
         fontsize=8.4,
@@ -78,17 +77,17 @@ def build_capacity_chart(out_dir: Path) -> None:
         color="#d9480f",
     )
     ax_scale.annotate(
-        "2,1 ГБ",
-        (3, total_gb[2]),
+        "3,8 ГБ",
+        (2, total_gb[1]),
         textcoords="offset points",
-        xytext=(0, 8),
-        ha="center",
+        xytext=(-12, 9),
+        ha="left",
         fontsize=8.5,
         fontweight="bold",
         color="#087f5b",
     )
     ax_scale.annotate(
-        "8,1 ГБ",
+        "23,3 ГБ",
         (15, total_gb[14]),
         textcoords="offset points",
         xytext=(-4, 9),
@@ -99,8 +98,8 @@ def build_capacity_chart(out_dir: Path) -> None:
     )
 
     ax_scale.set_title(
-        "Потребление RAM от числа сессий",
-        fontsize=11.0,
+        "Потребление RAM от числа сессий (по замерам)",
+        fontsize=10.8,
         fontweight="bold",
         color=INK,
         pad=10,
@@ -108,17 +107,17 @@ def build_capacity_chart(out_dir: Path) -> None:
     ax_scale.set_xlabel("Активные сессии методологов", fontsize=9.4, color=INK)
     ax_scale.set_ylabel("Память (ГБ)", fontsize=9.4, color=INK)
     ax_scale.set_xlim(1, 15.6)
-    ax_scale.set_xticks([1, 3, 5, 10, 15])
-    ax_scale.set_ylim(0, 19.2)
-    ax_scale.set_yticks([0, 4, 8, 12, 16])
-    ax_scale.legend(frameon=False, fontsize=8.4, loc="upper left", bbox_to_anchor=(0.0, 0.80))
+    ax_scale.set_xticks([1, 2, 5, 10, 15])
+    ax_scale.set_ylim(0, 38.0)
+    ax_scale.set_yticks([0, 8, 16, 24, 32])
+    ax_scale.legend(frameon=False, fontsize=8.3, loc="upper left", bbox_to_anchor=(0.0, 0.78))
     _clean_ax(ax_scale, axis="y")
 
-    # Right: Clean Dumbbell comparison (no redundant percentage X-axis)
+    # Right: Clean Dumbbell comparison (Normal vs High Load, grounded in real microVM measurements)
     rows = [
-        ("Процессор", 2, 8, "2 vCPU", "8 vCPU", "×4"),
-        ("Память RAM", 4, 16, "4 ГБ", "16 ГБ", "×4"),
-        ("Диск SSD", 10, 50, "10 ГБ", "50 ГБ", "×5"),
+        ("Процессор", 4, 16, "4 vCPU", "16 vCPU", "×4"),
+        ("Память RAM", 8, 32, "8 ГБ", "32 ГБ", "×4"),
+        ("Диск SSD", 15, 50, "15 ГБ", "50 ГБ", "×3,3"),
         ("Сеть", 20, 100, "20 Мбит/с", "100 Мбит/с", "×5"),
     ]
     y_pos = np.arange(len(rows))
@@ -174,7 +173,7 @@ def build_capacity_chart(out_dir: Path) -> None:
             zorder=5,
         )
 
-    ax_db.scatter([], [], color=TEAL, s=80, label="Штатный (до 3 сессий)")
+    ax_db.scatter([], [], color=TEAL, s=80, label="Штатный (до 2 сессий)")
     ax_db.scatter([], [], color=ORANGE, s=80, label="Высокий (до 15 сессий)")
 
     ax_db.set_yticks(y_pos)

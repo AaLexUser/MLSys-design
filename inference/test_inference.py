@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from inference.app import create_app
-from inference.client import GatewaySettings, MockBackend, TryOutcome
+from inference.client import GatewaySettings, LiveBackend, MockBackend, TryOutcome
 from inference.models import DependencyHealth
 from inference.resilience import CircuitBreaker, CircuitOpenError
 
@@ -216,3 +216,57 @@ def test_concurrency_semaphore_bounds_parallel_executors(tmp_path: Path) -> None
 
     asyncio.run(_run())
     assert peak == 2
+
+
+def test_live_backend_enforces_total_deadline_across_retries(tmp_path: Path) -> None:
+    import httpx
+    import pytest
+
+    attempts = 0
+    seen_timeouts: list[float] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        timeout_cfg = request.extensions.get("timeout", {})
+        if isinstance(timeout_cfg, dict) and isinstance(timeout_cfg.get("read"), (int, float)):
+            seen_timeouts.append(float(timeout_cfg["read"]))
+        raise httpx.ReadTimeout("simulated slow upstream", request=request)
+
+    async def _run() -> None:
+        cfg = GatewaySettings(
+            mode="live",
+            hub_url="http://127.0.0.1:4790",
+            t3_url="http://127.0.0.1:3791",
+            b2e_url="http://127.0.0.1:8082",
+            b2e_user="researcher",
+            b2e_password="",
+            b2e_employee_id="100001",
+            b2e_config_ref="default",
+            max_concurrent_executors=2,
+            catalog_cache_ttl_s=10.0,
+            state_dir=str(tmp_path),
+            max_retries=2,
+            retry_base_delay_s=0.05,
+        )
+        backend = LiveBackend(cfg)
+        await backend._client.aclose()
+        backend._client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        try:
+            t0 = time.monotonic()
+            with pytest.raises(httpx.TimeoutException):
+                await backend.try_skill(
+                    question="test",
+                    skill_name=None,
+                    skill_content=None,
+                    employee_id=None,
+                    timeout_s=0.12,
+                )
+            elapsed = time.monotonic() - t0
+            assert elapsed < 0.25
+        finally:
+            await backend.close()
+
+    asyncio.run(_run())
+    assert attempts <= 2
+    assert seen_timeouts and all(t <= 0.12 + 1e-6 for t in seen_timeouts)
