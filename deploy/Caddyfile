@@ -1,0 +1,62 @@
+{
+	admin 127.0.0.1:2029
+}
+
+:8090 {
+	handle /healthz {
+		reverse_proxy 127.0.0.1:4890
+	}
+
+	@bearer header Authorization Bearer*
+	handle @bearer {
+		reverse_proxy 127.0.0.1:3791
+	}
+
+	handle {
+		basic_auth {
+			{$CADDY_BASIC_USER:mlsd} {$CADDY_BASIC_BCRYPT_HASH}
+		}
+
+		handle /readyz {
+			reverse_proxy 127.0.0.1:4890 {
+				header_up -Authorization
+			}
+		}
+
+		handle /metrics {
+			reverse_proxy 127.0.0.1:4890 {
+				header_up -Authorization
+			}
+		}
+
+		@gateway_docs path /docs /docs/* /redoc /openapi.json
+		handle @gateway_docs {
+			reverse_proxy 127.0.0.1:4890 {
+				header_up -Authorization
+			}
+		}
+
+		handle /api/v1/* {
+			reverse_proxy 127.0.0.1:4890 {
+				header_up -Authorization
+				flush_interval -1
+			}
+		}
+
+		redir /hub /hub/
+		handle_path /hub/* {
+			reverse_proxy 127.0.0.1:4790 {
+				header_up -Authorization
+				header_up X-Forwarded-Prefix /hub
+				flush_interval -1
+			}
+		}
+
+		handle {
+			reverse_proxy 127.0.0.1:3791 {
+				import /etc/caddy/t3-session.caddy
+				flush_interval -1
+			}
+		}
+	}
+}
