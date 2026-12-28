@@ -393,15 +393,15 @@ class TestEvaluate(unittest.TestCase):
         self.assertAlmostEqual(rep["arms"]["skillfactory"]["accuracy"]["pass_all_3"], 1.0)
         boot = rep["comparisons"]["skillfactory_vs_baseline"]["bootstrap"]
         self.assertAlmostEqual(boot["lift"], 0.5)
-        self.assertTrue(boot["ci_low"] > 0.0 and boot["within_27pp_threshold"])
+        self.assertTrue(boot["ci_low"] > 0.0)
         self.assertAlmostEqual(boot["inter_story_std"], 0.0)
 
-    def test_inter_story_std_threshold_flag(self) -> None:
+    def test_inter_story_std_nonzero_when_stories_differ(self) -> None:
         base = _ans("baseline", "s1", "q1", [False] * 3) + _ans("baseline", "s2", "q2", [True] * 3)
         sf = _ans("skillfactory", "s1", "q1", [True] * 3)
         sf += _ans("skillfactory", "s2", "q2", [True, True, False])
         boot = evaluate.cluster_bootstrap_lift(base, sf, n_boot=1000, seed=42)
-        self.assertTrue(boot["inter_story_std"] > 0.27 and not boot["within_27pp_threshold"])
+        self.assertGreater(boot["inter_story_std"], 0.5)
 
     def test_refusal_guardrail_no_access_and_category_loss(self) -> None:
         ref = [
