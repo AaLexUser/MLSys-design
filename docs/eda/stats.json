@@ -569,13 +569,6 @@
   },
   "tasks_used": 6
  },
- "gain_detectable": {
-  "threshold_pp": 15,
-  "max_story_spread_pp": {
-   "9": 27.4,
-   "18": 38.7
-  }
- },
  "judge_check": {
   "answers": 100,
   "kappa": 0.8,

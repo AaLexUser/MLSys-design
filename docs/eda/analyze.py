@@ -678,9 +678,6 @@ def main():
     live = Counter(r["MCP"] for r in narrow if r["question_id"] not in expired)
     story_servers = {sv: n for sv, n in by_server.items() if n >= 3}
     tuning_servers = {sv: n for sv, n in story_servers.items() if live[sv] >= 3}
-    # Smallest per-story spread (SD of the gain) at which a gain equal to the threshold keeps
-    # the lower bound of the two-sided 90% bootstrap interval above zero (normal approximation).
-    z90, threshold_pp = 1.645, 15
     # 95% interval of Cohen's kappa at kappa 0.8 and chance agreement 0.5 on n labelled answers.
     kappa, p_e, n_judge = 0.8, 0.5, 100
     p_o = kappa * (1 - p_e) + p_e
@@ -775,12 +772,6 @@ def main():
                 sv: n for sv, n in story_servers.items() if sv not in tuning_servers
             },
             "tasks_used": sum(tuning_servers.values()),
-        },
-        "gain_detectable": {
-            "threshold_pp": threshold_pp,
-            "max_story_spread_pp": {
-                n: round(threshold_pp * n**0.5 / z90, 1) for n in (len(per_story), 18)
-            },
         },
         "judge_check": {
             "answers": n_judge,

@@ -786,7 +786,6 @@
         "ci_low": -0.02564102564102562,
         "ci_high": 0.02564102564102562,
         "inter_story_std": 0.03513641844631529,
-        "within_27pp_threshold": true,
         "per_story": {
           "admission_excel_lookup": {
             "n_tasks": 6,
@@ -891,7 +890,6 @@
         "ci_low": 0.030303030303030318,
         "ci_high": 0.5866666666666667,
         "inter_story_std": 0.38915334923151695,
-        "within_27pp_threshold": false,
         "per_story": {
           "admission_excel_lookup": {
             "n_tasks": 6,
@@ -998,7 +996,6 @@
         "ci_low": 0.04444444444444443,
         "ci_high": 0.5833333333333334,
         "inter_story_std": 0.3746054165478603,
-        "within_27pp_threshold": false,
         "per_story": {
           "admission_excel_lookup": {
             "n_tasks": 6,
