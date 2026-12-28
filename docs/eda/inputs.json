@@ -1,0 +1,17 @@
+{
+  "mcpverse": {
+    "source": "https://github.com/hailsham/mcpverse",
+    "commit": "995cc9eab953120c760b90d4e8e41ffa7fdc88f1",
+    "license": "Apache-2.0",
+    "paper": "arXiv:2508.16260",
+    "files": {
+      "mcpverse/data/mcpverse_time_invariant_v1.1.csv": "68338eb5e4830496f090409cbd9ff794fa890fa3e1363dd6f139f8d22128d9a9",
+      "mcpverse/data/mcpverse_time_sensitive_v1.1.csv": "ec3629d5c2f506593e6ae03a3e1997e41ac4b8cd5d563855447efa4633bbc43b",
+      "mcpverse/tool_full.json": "ed541d816ec2b550ef1af878c19b07610fc380c63f01825f1744181d09f4dbdc"
+    },
+    "dirs": {
+      "mcpverse/test_data": "9f19317f897b29e7b16f320b5f7e61cfd651be7c548da5dede1ed60e3247e9dc",
+      "mcpverse/templates": "900c6af4bc515d11ce4e4a58e278606925e9c583215e0bfa3a0e6ec779985aa0"
+    }
+  }
+}

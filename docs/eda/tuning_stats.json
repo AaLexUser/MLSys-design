@@ -1,0 +1,144 @@
+{
+  "total_tasks": 51,
+  "answer_tasks": 29,
+  "refusal_tasks": 22,
+  "stories": 6,
+  "per_story": {
+    "chinook_sql_analytics": {
+      "total": 10,
+      "answer": 6,
+      "refusal": 4,
+      "short_reference": 6,
+      "local_source": 6,
+      "servers": [
+        "sqlite"
+      ],
+      "match_modes": {
+        "exact_numeric": 5,
+        "exact_string": 1,
+        "refusal_judge": 4
+      }
+    },
+    "admission_excel_lookup": {
+      "total": 10,
+      "answer": 6,
+      "refusal": 4,
+      "short_reference": 6,
+      "local_source": 6,
+      "servers": [
+        "excel"
+      ],
+      "match_modes": {
+        "exact_numeric": 5,
+        "exact_string": 1,
+        "refusal_judge": 4
+      }
+    },
+    "procurement_excel_audit": {
+      "total": 10,
+      "answer": 6,
+      "refusal": 4,
+      "short_reference": 6,
+      "local_source": 6,
+      "servers": [
+        "excel"
+      ],
+      "match_modes": {
+        "exact_numeric": 5,
+        "exact_string": 1,
+        "refusal_judge": 4
+      }
+    },
+    "sql_dump_audit": {
+      "total": 10,
+      "answer": 6,
+      "refusal": 4,
+      "short_reference": 6,
+      "local_source": 6,
+      "servers": [
+        "filesystem"
+      ],
+      "match_modes": {
+        "exact_numeric": 4,
+        "exact_string": 2,
+        "refusal_judge": 4
+      }
+    },
+    "wikipedia_lookup": {
+      "total": 6,
+      "answer": 3,
+      "refusal": 3,
+      "short_reference": 2,
+      "local_source": 0,
+      "servers": [
+        "wikipedia"
+      ],
+      "match_modes": {
+        "exact_numeric": 2,
+        "llm_judge": 1,
+        "refusal_judge": 3
+      }
+    },
+    "web_page_extract": {
+      "total": 5,
+      "answer": 2,
+      "refusal": 3,
+      "short_reference": 0,
+      "local_source": 0,
+      "servers": [
+        "fetch"
+      ],
+      "match_modes": {
+        "llm_judge": 2,
+        "refusal_judge": 3
+      }
+    }
+  },
+  "match_modes": {
+    "exact_numeric": 21,
+    "exact_string": 5,
+    "refusal_judge": 22,
+    "llm_judge": 3
+  },
+  "near_duplicates_jaccard_ge_0.5": {
+    "pairs": 20,
+    "within_story": 20,
+    "max_cross_story": 0.33
+  },
+  "leakage_checks": {
+    "max_jaccard_vs_pilot_tasks": 0.15,
+    "max_jaccard_vs_methodologist_brief": 0.18
+  },
+  "train_vs_pilot_shift": [
+    {
+      "metric": "Короткие эталоны без судьи (среди эталонов)",
+      "tuning_share": 0.8966,
+      "pilot_share": 0.2241
+    },
+    {
+      "metric": "Эталоны из локальных данных (среди эталонов)",
+      "tuning_share": 0.8276,
+      "pilot_share": 0.3621
+    },
+    {
+      "metric": "Эталоны на день прогона (среди эталонов)",
+      "tuning_share": 0.0,
+      "pilot_share": 0.2414
+    },
+    {
+      "metric": "Отказы категории \"нет данных\" (среди отказов)",
+      "tuning_share": 0.5455,
+      "pilot_share": 0.3333
+    },
+    {
+      "metric": "Истории с общим сервисом (конкуренция навыков)",
+      "tuning_share": 0.3333,
+      "pilot_share": 0.3333
+    },
+    {
+      "metric": "Доля задач отказа во всём наборе",
+      "tuning_share": 0.4314,
+      "pilot_share": 0.3409
+    }
+  ]
+}
